@@ -15,16 +15,16 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from consentcheck.discover import common_policy_urls, discover, is_policy_text, looks_like_js_shell
-from consentcheck.extract import Extracted, extract_html, sha256_text
+from consentcheck.extract import Extracted, extract_html, extract_pdf, sha256_text
 from consentcheck.fetch import FetchResult, Fetcher, Renderer
 
 DEFAULT_KINDS = ("policy", "notice", "contact")
 MAX_PROBES = 6
-MIN_ANCHORS = 10  # a home page with fewer links than this is probably drawn by JavaScript
 
 # status values in the manifest
 OK, BLOCKED, ROBOTS, UNREACHABLE = "ok", "blocked", "robots_disallowed", "unreachable"
 HTTP_ERROR, NO_POLICY, NOT_A_POLICY, NEEDS_JS = "http_error", "no_policy_found", "not_a_policy", "needs_js"
+UNSUPPORTED = "unsupported_type"
 
 
 @dataclass(slots=True)
@@ -38,7 +38,7 @@ class ManifestRow:
     language: str = ""
     final_url: str = ""
     found_by: str = ""  # link | same-site link | other-site link | common path | none
-    method: str = ""  # static | rendered
+    method: str = ""  # static | rendered | pdf
     chars: int = 0
     reason: str = ""
     discovered_url: str = ""  # the first candidate the discovery step chose, kept even when its page failed
@@ -64,6 +64,8 @@ def status_of(res: FetchResult) -> str:
         return BLOCKED
     if res.outcome == "robots_disallowed":
         return ROBOTS
+    if res.reason.startswith("unsupported content type"):
+        return UNSUPPORTED
     return HTTP_ERROR if res.reason.startswith("HTTP") else UNREACHABLE
 
 
@@ -73,12 +75,15 @@ class Store:
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
 
-    def save(self, domain: str, kind: str, extracted: Extracted, html: str, digest: str) -> None:
+    def save(self, domain: str, kind: str, extracted: Extracted, res: FetchResult, digest: str) -> None:
         folder = self.root / domain
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{kind}-{digest[:10]}.txt").write_text(extracted.text, encoding="utf-8")
-        with gzip.open(folder / f"{kind}-{digest[:10]}.html.gz", "wt", encoding="utf-8") as fh:
-            fh.write(html)
+        if res.pdf:
+            (folder / f"{kind}-{digest[:10]}.pdf").write_bytes(res.pdf)
+        else:
+            with gzip.open(folder / f"{kind}-{digest[:10]}.html.gz", "wt", encoding="utf-8") as fh:
+                fh.write(res.html)
 
 
 class ManifestWriter:
@@ -141,15 +146,18 @@ class SiteCrawl:
         res = self.fetcher.fetch(url)
         if not res.ok:
             return status_of(res), res, None, "static"
+        if res.pdf:
+            ext = extract_pdf(res.pdf)
+            return (OK if is_policy_text(ext.text, kind, ext.language) else NOT_A_POLICY), res, ext, "pdf"
         ext = extract_html(res.html)
         method = "static"
         if len(ext.text) < 400 and looks_like_js_shell(res.html, len(ext.text)) and self.renderer:
-            drawn = self.renderer.fetch(res.final_url)
+            drawn = self.renderer.fetch(res.final_url, self.fetcher)
             if drawn.ok:
                 again = extract_html(drawn.html)
                 if len(again.text) > len(ext.text):
                     res, ext, method = drawn, again, "rendered"
-        if not is_policy_text(ext.text, kind):
+        if not is_policy_text(ext.text, kind, ext.language):
             shell = looks_like_js_shell(res.html, len(ext.text)) and method == "static"
             return (NEEDS_JS if shell else NOT_A_POLICY), res, ext, method
         return OK, res, ext, method
@@ -162,7 +170,7 @@ class SiteCrawl:
             return status
         digest = sha256_text(ext.text)
         if self.store:
-            self.store.save(self.domain, kind, ext, res.html, digest)
+            self.store.save(self.domain, kind, ext, res, digest)
         self.row(url, kind, OK, sha256=digest, language=ext.language, final_url=res.final_url, found_by=found_by,
                  method=method, chars=len(ext.text), discovered_url=discovered)
         return OK
@@ -174,8 +182,8 @@ class SiteCrawl:
             return self.rows
         found = discover(home.html, home.final_url)
         link = found.best_own("policy")
-        if link is None and self.renderer and _few_anchors(home.html):
-            drawn = self.renderer.fetch(home.final_url)
+        if link is None and self.renderer:
+            drawn = self.renderer.fetch(home.final_url, self.fetcher)
             if drawn.ok:
                 found = discover(drawn.html, drawn.final_url)
                 link = found.best_own("policy")
@@ -210,14 +218,10 @@ class SiteCrawl:
             return False
         digest = sha256_text(ext.text)
         if self.store:
-            self.store.save(self.domain, "policy", ext, res.html, digest)
+            self.store.save(self.domain, "policy", ext, res, digest)
         self.row(url, "policy", OK, sha256=digest, language=ext.language, final_url=res.final_url, found_by="common path",
                  method=method, chars=len(ext.text), discovered_url=discovered)
         return True
-
-
-def _few_anchors(html: str) -> bool:
-    return html.lower().count("<a ") < MIN_ANCHORS or "<footer" not in html.lower()
 
 
 def _how(link) -> str:
@@ -251,11 +255,10 @@ def crawl_sites(domains: list[str], manifest: Path, store_dir: Path | None, work
     renderer = None
     try:
         if render:
-            renderer = Renderer(Fetcher(min_interval=min_interval))
+            renderer = Renderer()
         with ThreadPoolExecutor(max_workers=workers) as pool:
             list(pool.map(one, todo))
     finally:
         if renderer:
             renderer.close()
-            renderer.fetcher.close()
     return counts

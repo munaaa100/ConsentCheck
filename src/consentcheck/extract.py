@@ -145,6 +145,25 @@ def extract_html(html: str) -> Extracted:
     return Extracted(text=text, headings=headings, language=detect_language(text), title=title)
 
 
+def extract_pdf(data: bytes) -> Extracted:
+    """Text of a PDF policy, one paragraph per text block. No headings: a PDF carries no reliable ones."""
+    import io
+
+    from pypdf import PdfReader
+
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        pages = [page.extract_text() or "" for page in reader.pages[:200]]
+    except Exception:
+        return Extracted(text="")
+    b = _Builder()
+    for page in pages:
+        for block in re.split(r"\n\s*\n", page):
+            b.add(block.replace("\n", " "))
+    text, _ = b.result()
+    return Extracted(text=text, headings=[], language=detect_language(text), title="")
+
+
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
