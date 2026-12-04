@@ -1,0 +1,582 @@
+{
+  "version": "v0",
+  "status": "unverified",
+  "law": "DPDP",
+  "items": [
+    {
+      "id": "D01",
+      "law": "DPDP",
+      "duty": "Itemised description of personal data",
+      "source": "s.5(1)(i); r.3(b)(i)",
+      "commencement": null,
+      "artefact": [
+        "notice",
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.14(1)(d)",
+        "ccpa": "categories collected"
+      },
+      "kind": "phrases",
+      "window": null,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "personal data we collect",
+            "personal information we collect",
+            "information we collect",
+            "data we collect",
+            "categories of personal",
+            "types of personal",
+            "we collect the following",
+            "we may collect",
+            "we collect your"
+          ],
+          "hi": [
+            "एकत्र की जाने वाली जानकारी",
+            "हम जो जानकारी एकत्र करते हैं",
+            "एकत्र किया गया व्यक्तिगत डेटा"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D02",
+      "law": "DPDP",
+      "duty": "Specified purposes",
+      "source": "s.5(1)(i); r.3(b)(ii)",
+      "commencement": null,
+      "artefact": [
+        "notice",
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.13(1)(c)",
+        "ccpa": "business or commercial purposes"
+      },
+      "kind": "phrases",
+      "window": null,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "purposes for which",
+            "purpose of processing",
+            "purposes of processing",
+            "how we use",
+            "we use your personal",
+            "we use your information",
+            "we use the information",
+            "we use this information",
+            "we process your"
+          ],
+          "hi": [
+            "उद्देश्य",
+            "हम आपकी जानकारी का उपयोग"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D03",
+      "law": "DPDP",
+      "duty": "Goods or services, or uses enabled by the processing",
+      "source": "r.3(b)(ii)",
+      "commencement": null,
+      "artefact": [
+        "notice"
+      ],
+      "crosswalk": {
+        "gdpr": null,
+        "ccpa": null
+      },
+      "kind": "phrases",
+      "window": null,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "to provide our services",
+            "to provide the services",
+            "to provide you with",
+            "to deliver our services",
+            "to enable you to",
+            "to personalise your",
+            "to personalize your",
+            "to operate our"
+          ],
+          "hi": [
+            "सेवाएं प्रदान करने",
+            "सेवाएँ प्रदान करने",
+            "सेवाएं उपलब्ध"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D04",
+      "law": "DPDP",
+      "duty": "How to withdraw consent, as easily as it was given",
+      "source": "s.6(4); s.5(1)(ii); r.3(c)(i)",
+      "commencement": null,
+      "artefact": [
+        "notice",
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.13(2)(c)",
+        "ccpa": "opt-out of sale or sharing (related, not equal)"
+      },
+      "kind": "phrases",
+      "window": 2,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "withdraw your consent",
+            "withdraw consent",
+            "withdrawal of consent",
+            "withdrawing your consent",
+            "revoke your consent",
+            "revoke consent"
+          ],
+          "hi": [
+            "सहमति वापस",
+            "सहमति रद्द"
+          ]
+        },
+        {
+          "en": [
+            "by emailing",
+            "by writing to",
+            "by contacting",
+            "email us",
+            "write to us",
+            "contact us",
+            "account settings",
+            "privacy settings",
+            "settings page",
+            "in the app",
+            "preferences",
+            "re:[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+"
+          ],
+          "hi": [
+            "ईमेल",
+            "सेटिंग"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D05",
+      "law": "DPDP",
+      "duty": "How to exercise access, correction, completion, updating and erasure",
+      "source": "ss.11-12; r.3(c)(ii); r.14(1)",
+      "commencement": null,
+      "artefact": [
+        "notice",
+        "policy",
+        "site"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.13(2)(b)",
+        "ccpa": "rights to know, delete, correct; request methods"
+      },
+      "kind": "phrases",
+      "window": 3,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "right to access",
+            "right of access",
+            "right to correct",
+            "right to rectif",
+            "right to erasure",
+            "right to delete",
+            "right to request",
+            "right to update",
+            "access, correct",
+            "correction and erasure",
+            "request erasure",
+            "request deletion",
+            "request access to",
+            "your rights"
+          ],
+          "hi": [
+            "पहुँच का अधिकार",
+            "सुधार का अधिकार",
+            "मिटाने का अधिकार",
+            "अपने अधिकार"
+          ]
+        },
+        {
+          "en": [
+            "to exercise",
+            "exercise your",
+            "submit a request",
+            "request form",
+            "write to us",
+            "email us",
+            "contact us at",
+            "you can contact",
+            "by emailing",
+            "by writing",
+            "re:[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+"
+          ],
+          "hi": [
+            "अनुरोध भेज",
+            "संपर्क करें",
+            "ईमेल"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D06",
+      "law": "DPDP",
+      "duty": "Right to nominate",
+      "source": "s.14; r.14(4)",
+      "commencement": null,
+      "artefact": [
+        "policy",
+        "site"
+      ],
+      "crosswalk": {
+        "gdpr": null,
+        "ccpa": null
+      },
+      "kind": "phrases",
+      "window": null,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "right to nominate",
+            "nominate another individual",
+            "nominate any other",
+            "nominate a person",
+            "nominee"
+          ],
+          "hi": [
+            "नामित करने का अधिकार",
+            "नामांकित"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "law": "DPDP",
+      "duty": "Grievance route, with a response within 90 days",
+      "source": "s.8(10); s.13; r.14(3)",
+      "commencement": null,
+      "artefact": [
+        "site",
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": null,
+        "ccpa": null
+      },
+      "kind": "phrases",
+      "window": 4,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "grievance officer",
+            "grievance redressal",
+            "grievance redressal officer",
+            "redressal mechanism",
+            "grievances",
+            "grievance"
+          ],
+          "hi": [
+            "शिकायत निवारण",
+            "शिकायत अधिकारी",
+            "शिकायत"
+          ]
+        },
+        {
+          "en": [
+            "re:\\bwithin\\s+(\\d+|[a-z]+(-[a-z]+)?)\\s+(working\\s+|business\\s+|calendar\\s+)?days\\b",
+            "ninety days",
+            "90 days",
+            "re:\\b(\\d+|[a-z]+)\\s+(working\\s+|business\\s+)?days\\s+of\\s+(receipt|receiving)"
+          ],
+          "hi": [
+            "दिनों के भीतर",
+            "दिन के भीतर",
+            "90 दिन"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D08",
+      "law": "DPDP",
+      "duty": "How to complain to the Data Protection Board",
+      "source": "s.5(1)(iii); r.3(c)(iii)",
+      "commencement": null,
+      "artefact": [
+        "notice",
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.13(2)(d)",
+        "ccpa": null
+      },
+      "kind": "phrases",
+      "window": 3,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "data protection board of india",
+            "data protection board",
+            "the board"
+          ],
+          "hi": [
+            "डेटा संरक्षण बोर्ड"
+          ]
+        },
+        {
+          "en": [
+            "complain",
+            "complaint",
+            "lodge",
+            "approach"
+          ],
+          "hi": [
+            "शिकायत"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D09",
+      "law": "DPDP",
+      "duty": "Business contact of the DPO, or of a person who answers questions, prominently published",
+      "source": "s.8(9); r.9",
+      "commencement": null,
+      "artefact": [
+        "site",
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.13(1)(a)-(b)",
+        "ccpa": "contact details"
+      },
+      "kind": "phrases",
+      "window": 3,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "data protection officer",
+            "grievance officer",
+            "nodal officer",
+            "privacy officer",
+            "dpo",
+            "questions about this",
+            "contact us",
+            "reach us at",
+            "get in touch"
+          ],
+          "hi": [
+            "डेटा संरक्षण अधिकारी",
+            "संपर्क करें",
+            "संपर्क"
+          ]
+        },
+        {
+          "en": [
+            "re:[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+",
+            "re:(\\+91[\\s-]?)?\\d{2,5}[\\s-]?\\d{3,5}[\\s-]?\\d{3,5}\\b",
+            "registered office",
+            "postal address"
+          ],
+          "hi": [
+            "पता"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "law": "DPDP",
+      "duty": "Notice available in English or an Eighth Schedule language",
+      "source": "s.5(3)",
+      "commencement": null,
+      "artefact": [
+        "site",
+        "notice"
+      ],
+      "crosswalk": {
+        "gdpr": null,
+        "ccpa": null
+      },
+      "kind": "language",
+      "window": null,
+      "languages": [
+        "en",
+        "as",
+        "bn",
+        "brx",
+        "doi",
+        "gu",
+        "hi",
+        "kn",
+        "ks",
+        "kok",
+        "mai",
+        "ml",
+        "mni",
+        "mr",
+        "ne",
+        "or",
+        "pa",
+        "sa",
+        "sat",
+        "sd",
+        "ta",
+        "te",
+        "ur"
+      ],
+      "groups": []
+    },
+    {
+      "id": "D11",
+      "law": "DPDP",
+      "duty": "Children: verifiable parental consent; no tracking or targeted ads aimed at children",
+      "source": "s.9; r.10",
+      "commencement": null,
+      "artefact": [
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.8",
+        "ccpa": "opt-in for sale of under-16s' data"
+      },
+      "kind": "phrases",
+      "window": 3,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "children",
+            "child",
+            "minor",
+            "minors",
+            "under the age of 18",
+            "under 18",
+            "under 13",
+            "under 16",
+            "under the age of"
+          ],
+          "hi": [
+            "बच्चों",
+            "नाबालिग"
+          ]
+        },
+        {
+          "en": [
+            "parental consent",
+            "consent of the parent",
+            "consent of a parent",
+            "consent of parents",
+            "verifiable",
+            "legal guardian",
+            "parent or guardian",
+            "parents or guardians"
+          ],
+          "hi": [
+            "माता-पिता की सहमति",
+            "अभिभावक"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "law": "DPDP",
+      "duty": "Retention, or erasure once the purpose is served",
+      "source": "s.8(7)-(8); r.8",
+      "commencement": null,
+      "artefact": [
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": "Art.13(2)(a)",
+        "ccpa": "retention period"
+      },
+      "kind": "phrases",
+      "window": 2,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "retain",
+            "retention",
+            "we keep your",
+            "we store your",
+            "delete your personal",
+            "erase your personal",
+            "stored for"
+          ],
+          "hi": [
+            "संग्रहीत",
+            "रखा जाएगा",
+            "हटा दिया जाएगा"
+          ]
+        },
+        {
+          "en": [
+            "as long as",
+            "for a period of",
+            "until the purpose",
+            "no longer needed",
+            "no longer necessary",
+            "no longer required",
+            "re:\\b\\d+\\s+(days|months|years)\\b"
+          ],
+          "hi": [
+            "जब तक",
+            "अवधि"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D13",
+      "law": "DPDP",
+      "duty": "Consent manager option",
+      "source": "s.6(7)-(9); r.4",
+      "commencement": null,
+      "artefact": [
+        "notice",
+        "policy"
+      ],
+      "crosswalk": {
+        "gdpr": null,
+        "ccpa": null
+      },
+      "kind": "phrases",
+      "window": null,
+      "languages": [],
+      "groups": [
+        {
+          "en": [
+            "consent manager",
+            "consent managers"
+          ],
+          "hi": [
+            "सहमति प्रबंधक"
+          ]
+        }
+      ]
+    }
+  ]
+}

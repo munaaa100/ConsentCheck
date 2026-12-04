@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "ConsentCheck",
+  "version": "0.1.0",
+  "description": "Shows what a site's privacy policy discloses against India's DPDP Act. Checks what the text says. Not legal advice.",
+  "minimum_chrome_version": "116",
+  "action": { "default_title": "ConsentCheck: check this site's privacy policy" },
+  "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "side_panel": { "default_path": "sidepanel.html" }
+}

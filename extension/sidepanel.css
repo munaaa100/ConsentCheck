@@ -1,0 +1,31 @@
+:root {
+  --bg: #ffffff; --fg: #1b1f24; --muted: #5b6570; --line: #d7dce1; --card: #f6f8fa;
+  --present: #1a7f37; --partial: #9a6700; --absent: #8250df; --unknown: #5b6570; --accent: #0b5cad;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171a; --fg: #e6e9ec; --muted: #9aa4af; --line: #2c333a; --card: #1c2126;
+    --present: #56d364; --partial: #e3b341; --absent: #bc8cff; --unknown: #9aa4af; --accent: #58a6ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); padding-bottom: 56px; }
+header, #actions, main { padding: 0 16px; }
+h1 { font-size: 18px; margin: 14px 0 2px; }
+.muted { color: var(--muted); margin: 4px 0; }
+#actions { margin: 8px 0; }
+button { font: inherit; cursor: pointer; }
+#check { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+#check:disabled { opacity: .5; cursor: default; }
+nav { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--line); margin-top: 12px; }
+nav button { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 6px; color: var(--muted); }
+nav button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.item h3 { margin: 0; font-size: 14px; }
+.ref { color: var(--muted); font-size: 12px; margin: 2px 0 6px; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; margin-right: 6px; }
+.badge.present { color: var(--present); } .badge.partial { color: var(--partial); }
+.badge.absent { color: var(--absent); } .badge.unknown { color: var(--unknown); }
+blockquote { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--line); }
+blockquote .where { display: block; font-size: 12px; color: var(--muted); }
+.signals { margin: 14px 0; font-size: 13px; }
+.signals dt { color: var(--muted); } .signals dd { margin: 0 0 6px; word-break: break-all; }
+#disclaimer { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px; background: var(--card); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }

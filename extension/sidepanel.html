@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConsentCheck</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1>ConsentCheck</h1>
+    <p id="site" class="muted">Click the toolbar button on a site to start.</p>
+  </header>
+  <div id="actions">
+    <button id="check" type="button" disabled>Check this site's privacy policy</button>
+    <p id="status" class="muted" role="status"></p>
+  </div>
+  <nav role="tablist" aria-label="Law">
+    <button role="tab" id="tab-dpdp" aria-selected="true" aria-controls="panel-dpdp">India (DPDP)</button>
+    <button role="tab" id="tab-gdpr" aria-selected="false" aria-controls="panel-gdpr">EU (GDPR)</button>
+    <button role="tab" id="tab-ccpa" aria-selected="false" aria-controls="panel-ccpa">California (CCPA)</button>
+  </nav>
+  <main>
+    <section id="panel-dpdp" role="tabpanel" aria-labelledby="tab-dpdp"></section>
+    <section id="panel-gdpr" role="tabpanel" aria-labelledby="tab-gdpr" hidden>
+      <p class="muted">The GDPR column comes later. Nothing is checked here yet.</p>
+    </section>
+    <section id="panel-ccpa" role="tabpanel" aria-labelledby="tab-ccpa" hidden>
+      <p class="muted">The CCPA column comes later. Nothing is checked here yet.</p>
+    </section>
+  </main>
+  <footer id="disclaimer">Checks what the text says. Not legal advice.</footer>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
