@@ -106,6 +106,47 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sample(args: argparse.Namespace) -> int:
+    import json
+    from collections import Counter
+
+    from consentcheck import sample
+
+    out = Path(args.output)
+    if args.action == "build":
+        rows, summary = sample.build_frame(
+            Path(args.cache), args.general, args.government, args.education, args.play_per_category,
+            use_play=not args.skip_play, guess_sites=not args.skip_guess,
+        )
+        sample.write_frame(out, rows)
+        summary.update(
+            by_stratum=dict(Counter(r.stratum for r in rows)), by_sector=dict(Counter(r.sector for r in rows)),
+            by_sector_basis=dict(Counter(r.sector_basis for r in rows)), by_source=dict(Counter(r.sources for r in rows)),
+        )
+        out.with_suffix(".meta.json").write_text(json.dumps(summary, indent=1, sort_keys=True), encoding="utf-8")
+        print(f"{len(rows)} candidates written to {out}")
+        return 0
+    quotas = {k: int(v) for k, v in (kv.split("=") for kv in args.quotas.split(","))}
+    chosen = sample.pilot_sample(sample.read_frame(Path(args.frame)), quotas, args.seed)
+    sample.write_frame(out, chosen)
+    print(f"{len(chosen)} sites written to {out}")
+    return 0
+
+
+def cmd_crawl(args: argparse.Namespace) -> int:
+    from consentcheck.crawl import crawl_sites
+    from consentcheck.sample import read_frame
+
+    domains = [r.domain for r in read_frame(Path(args.frame))][: args.limit]
+    counts = crawl_sites(
+        domains, Path(args.manifest), Path(args.data) if args.data else None, workers=args.workers,
+        kinds=tuple(args.kinds.split(",")), render=args.render, resume=not args.restart,
+        progress=lambda d, s: print(f"{d}: {s}", flush=True),
+    )
+    print(counts)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="consentcheck", description=f"{DISCLAIMER} Checks a site's privacy policy against the DPDP checklist.")
     parser.add_argument("--version", action="version", version=f"consentcheck {__version__}")
@@ -120,6 +161,30 @@ def build_parser() -> argparse.ArgumentParser:
     export = sub.add_parser("export-checklist", help="write the checklist as JSON for the extension")
     export.add_argument("-o", "--output", default="extension/lib/dpdp.json")
     export.set_defaults(func=cmd_export)
+    sample = sub.add_parser("sample", help="build the sampling frame or draw a pilot from it")
+    sample.add_argument("action", choices=["build", "pilot"])
+    sample.add_argument("-o", "--output", required=True, help="CSV to write")
+    sample.add_argument("--cache", default="data/frame-sources", help="where downloaded lists are kept (not in git)")
+    sample.add_argument("--general", type=int, default=2500, help="plain .in domains from Tranco")
+    sample.add_argument("--government", type=int, default=500, help="gov.in and nic.in domains from Tranco")
+    sample.add_argument("--education", type=int, default=250, help="ac.in, edu.in and res.in domains from Tranco")
+    sample.add_argument("--play-per-category", type=int, default=12)
+    sample.add_argument("--skip-play", action="store_true")
+    sample.add_argument("--skip-guess", action="store_true", help="NIFTY-500 sites from Wikidata only")
+    sample.add_argument("--frame", help="pilot: the frame CSV to draw from")
+    sample.add_argument("--quotas", default="government=25,education=10,in_general=75,nifty500=50,play_india=40", help="pilot: stratum=count,...")
+    sample.add_argument("--seed", type=int, default=2026)
+    sample.set_defaults(func=cmd_sample)
+    crawl = sub.add_parser("crawl", help="crawl the sites of a frame CSV and write a manifest")
+    crawl.add_argument("--frame", required=True)
+    crawl.add_argument("--manifest", required=True, help="manifest CSV to append to")
+    crawl.add_argument("--data", default="data/snapshots", help="folder for page texts and HTML (not in git)")
+    crawl.add_argument("--workers", type=int, default=6)
+    crawl.add_argument("--limit", type=int, default=None)
+    crawl.add_argument("--kinds", default="policy,notice,contact")
+    crawl.add_argument("--render", action="store_true", help="draw script-built pages in headless Chrome (needs the render extra)")
+    crawl.add_argument("--restart", action="store_true", help="crawl domains already in the manifest again")
+    crawl.set_defaults(func=cmd_crawl)
     return parser
 
 

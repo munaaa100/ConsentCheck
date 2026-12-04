@@ -27,7 +27,18 @@ uv pip install -e ".[dev]"
 .venv/bin/pytest
 ```
 
-The command fetches politely: it reads `robots.txt`, makes at most one request per second to a site, identifies itself as `consentcheck-research/0.1`, and reports a site as blocked instead of working around bot protection. Pages that need JavaScript to show their text are not read yet.
+The command fetches politely: it reads `robots.txt`, makes at most one request per second to a site, identifies itself as `consentcheck-research/0.1`, and reports a site as blocked instead of working around bot protection. Pages that need JavaScript to show their text are read only with the crawler's `--render` option (below).
+
+### Sampling frame and crawler
+
+```bash
+uv pip install -e ".[dev,render]"            # render is optional: headless Chrome for script-built pages
+.venv/bin/consentcheck sample build -o frame.csv          # Tranco .in domains, NIFTY-500 sites, Google Play India
+.venv/bin/consentcheck sample pilot --frame frame.csv -o pilot.csv
+.venv/bin/consentcheck crawl --frame pilot.csv --manifest manifest.csv --data data/snapshots --render
+```
+
+The frame lists Indian country domains from the Tranco list (government, education and general strata), the websites of NIFTY-500 companies, and the developer sites of top free apps on Google Play India, each with a sector and the rule that gave it. The crawler finds the policy, notice and grievance pages of each site, stores their text and raw page under `data/` (not in git) and appends one row per document to a manifest: domain, URL, kind, fetch time, status, SHA-256 of the text and language. A site that refuses us is logged as `blocked` and left alone; robots.txt is read first and obeyed, and no site gets more than one request per second.
 
 ### Browser extension
 
