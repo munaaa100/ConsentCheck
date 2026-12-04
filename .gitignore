@@ -1,0 +1,35 @@
+# Data never enters git; manifests rebuild it.
+data/
+out/
+
+# Models
+models/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+.cache/
+extension/model/*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Node
+node_modules/
+extension/dist/
+
+# Secrets
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
