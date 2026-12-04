@@ -11,8 +11,11 @@ from bs4 import BeautifulSoup
 # kind -> (anchor-text patterns, URL-path patterns); Hindi patterns are plain substrings
 KINDS: dict[str, tuple[list[str], list[str]]] = {
     "policy": (
-        [r"privacy\s+(policy|statement|notice|policies)", r"^privacy$", r"data\s+protection(\s+policy)?", r"गोपनीयता", r"निजता"],
-        [r"privacy", r"data-protection", r"dataprotection"],
+        [
+            r"privacy\s+(policy|statement|notice|policies)", r"^privacy$", r"data\s+protection(\s+policy)?", r"गोपनीयता", r"निजता",
+            r"privacy\s+(&|and)\s+(cookie|security|terms)", r"website\s+polic(y|ies)", r"^polic(y|ies)$",
+        ],
+        [r"privacy", r"data-protection", r"dataprotection", r"website-polic", r"/polic(y|ies)/?$"],
     ),
     "notice": (
         [r"(consent|collection|data\s+processing)\s+notice", r"notice\s+at\s+collection", r"सहमति\s+सूचना"],
@@ -27,7 +30,18 @@ KINDS: dict[str, tuple[list[str], list[str]]] = {
         [r"terms", r"tos\b"],
     ),
 }
-COMMON_PATHS = ["/privacy-policy", "/privacy", "/privacy-policy/", "/privacy-notice", "/privacypolicy", "/legal/privacy"]
+COMMON_PATHS = [
+    "/privacy-policy", "/privacy", "/privacy-policy/", "/privacy-notice", "/privacypolicy", "/legal/privacy",
+    "/pages/privacy", "/privacy-policy.html", "/privacy.html", "/legal/privacy-policy", "/policies/privacy-policy",
+    "/privacy-statement", "/website-policy",
+]
+# Hosts that carry other people's policies; a policy link pointing here is not the site's own.
+THIRD_PARTY = (
+    "akamai.com", "google.com", "cloudflare.com", "onetrust.com", "trustarc.com", "truste.com", "facebook.com",
+    "twitter.com", "x.com", "linkedin.com", "youtube.com", "apple.com", "microsoft.com", "w3.org", "cookiebot.com",
+    "termly.io", "iubenda.com", "wordpress.org", "wordpress.com", "github.com", "paypal.com", "instagram.com",
+)
+PRIVACY_WORDS = re.compile(r"privacy|personal\s+(data|information)|गोपनीयता|निजता|निजी\s+(जानकारी|सूचना)|व्यक्तिगत\s+(जानकारी|सूचना|डेटा)", re.I)
 DO_NOT_SELL = re.compile(r"do\s+not\s+sell|your\s+privacy\s+choices|opt[\s-]*out\s+of\s+(sale|sharing)", re.I)
 LANG_NAMES = re.compile(r"^(हिन्दी|हिंदी|hindi|english|தமிழ்|తెలుగు|বাংলা|मराठी|ગુજરાતી|ಕನ್ನಡ|മലയാളം|ਪੰਜਾਬੀ|ଓଡ଼ିଆ|اردو)$", re.I)
 INDIAN_LANGS = {"hi", "bn", "ta", "te", "mr", "gu", "kn", "ml", "pa", "or", "as", "ur", "ne", "sa", "sd", "ks", "kok", "mai", "mni", "doi", "brx", "sat"}
@@ -50,6 +64,19 @@ class Discovery:
     def best(self, kind: str) -> Link | None:
         found = self.links.get(kind, [])
         return found[0] if found else None
+
+    def best_own(self, kind: str) -> Link | None:
+        """Best link on the site itself, else a strongly worded link elsewhere that is not a known third party
+        (a group company's policy, for example). The Link says which it was through its 'same site' reason."""
+        found = self.links.get(kind, [])
+        same = [l for l in found if "same site" in l.reasons]
+        if same:
+            return same[0]
+        for link in found:
+            host = urlsplit(link.url).netloc.lower().removeprefix("www.")
+            if "anchor text" in link.reasons and not any(host == t or host.endswith("." + t) for t in THIRD_PARTY):
+                return link
+        return None
 
 
 def _matches(patterns: list[str], text: str) -> bool:
@@ -131,3 +158,19 @@ def common_policy_urls(base_url: str) -> list[str]:
     parts = urlsplit(base_url)
     root = f"{parts.scheme}://{parts.netloc}"
     return [root + p for p in COMMON_PATHS]
+
+
+def is_policy_text(text: str, kind: str = "policy", language: str = "en") -> bool:
+    """True when extracted text reads like a privacy policy and not a soft 404, a search page or a stub.
+    Our word list is English and Hindi, so a page in another language is judged on length alone: it was
+    reached through a link or path that named privacy, and a short page there is a stub."""
+    if kind == "contact":
+        return len(text) >= 200
+    if language not in ("en", "und", "hi"):
+        return len(text) >= 600
+    return len(text) >= 1000 and len(PRIVACY_WORDS.findall(text)) >= 2
+
+
+def looks_like_js_shell(html: str, text_chars: int) -> bool:
+    """Little readable text but real scripts: the page is probably drawn by JavaScript."""
+    return text_chars < 400 and len(re.findall(r"<script\b", html, re.I)) >= 3

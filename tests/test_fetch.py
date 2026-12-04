@@ -99,10 +99,13 @@ def test_redirect_loop_gives_up(site):
         assert f.fetch(site.base + "/a").reason == "too many redirects"
 
 
-def test_pdf_is_unsupported(site):
+def test_pdf_is_returned_as_bytes_and_other_types_are_unsupported(site):
     site.add("/doc", "%PDF-1.4", ctype="application/pdf")
+    site.add("/img", "x", ctype="image/png")
     with Fetcher(min_interval=0) as f:
-        assert "unsupported content type" in f.fetch(site.base + "/doc").reason
+        res = f.fetch(site.base + "/doc")
+        assert res.ok and res.pdf.startswith(b"%PDF") and res.html == ""
+        assert "unsupported content type" in f.fetch(site.base + "/img").reason
 
 
 def test_connection_error_is_reported():
@@ -137,3 +140,26 @@ def test_default_interval_is_one_second():
 def test_unsupported_scheme():
     with Fetcher(min_interval=0) as f:
         assert f.fetch("ftp://example.in/x").outcome == "error"
+
+
+def test_robots_redirect_is_followed(site):
+    site.add("/robots.txt", "", status=301, headers={"Location": "/r2.txt"})
+    site.add("/r2.txt", "User-agent: *\nDisallow: /p\n", ctype="text/plain")
+    site.add("/p", read("policy.html"))
+    with Fetcher(min_interval=0) as f:
+        assert f.fetch(site.base + "/p").outcome == "robots_disallowed"
+
+
+def test_unreachable_host_is_an_error_not_a_block():
+    with Fetcher(min_interval=0, timeout=3) as f:
+        res = f.fetch("http://127.0.0.1:9/")
+    assert res.outcome == "error" and "unreachable" in res.reason and f.blocked == []
+
+
+def test_tls_verification_stays_on():
+    import ssl
+
+    from consentcheck.fetch import _tls_context
+
+    ctx = _tls_context()
+    assert ctx is True or ctx.verify_mode == ssl.CERT_REQUIRED
