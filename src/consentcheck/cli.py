@@ -148,6 +148,35 @@ def cmd_crawl(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_wayback(args: argparse.Namespace) -> int:
+    from datetime import date
+
+    from consentcheck import wayback
+    from consentcheck.sample import read_frame
+
+    frame = read_frame(Path(args.frame))
+    if args.action == "coverage":
+        lookup = {r.domain: (r.stratum, r.sector) for r in frame}
+        print(wayback.coverage(Path(args.manifest), lookup))
+        return 0
+    from consentcheck.crawl import read_manifest
+
+    if args.sites:
+        domains = [r["domain"] for r in read_manifest(Path(args.sites)) if r["kind"] in ("home", "policy")]
+        domains = list(dict.fromkeys(domains))
+    else:
+        domains = [r.domain for r in frame]
+    targets = {"S0a": date.fromisoformat(args.s0a), "S0b": date.fromisoformat(args.s0b)}
+    counts = wayback.run(
+        domains[: args.limit], targets, Path(args.manifest), Path(args.data), Path(args.live_manifest) if args.live_manifest else None,
+        hints={r.domain: r.policy_hint for r in frame},
+        progress=lambda d, label, st: print(f"{d} {label}: {st}", flush=True),
+        retry_errors=args.retry_errors, min_interval=args.min_interval,
+    )
+    print(counts)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="consentcheck", description=f"{DISCLAIMER} Checks a site's privacy policy against the DPDP checklist.")
     parser.add_argument("--version", action="version", version=f"consentcheck {__version__}")
@@ -187,6 +216,20 @@ def build_parser() -> argparse.ArgumentParser:
     crawl.add_argument("--restart", action="store_true", help="crawl domains already in the manifest again")
     crawl.set_defaults(func=cmd_crawl)
     add_annotate_parser(sub)
+
+    wb = sub.add_parser("wayback", help="find archived policies near the S0a and S0b dates, or summarise coverage")
+    wb.add_argument("action", choices=["run", "coverage"])
+    wb.add_argument("--frame", required=True)
+    wb.add_argument("--manifest", required=True, help="Wayback manifest CSV")
+    wb.add_argument("--live-manifest", help="crawl manifest whose policy URLs are tried first")
+    wb.add_argument("--sites", help="run: take the sites from this crawl manifest instead of the whole frame")
+    wb.add_argument("--data", default="data/wayback", help="folder for archived texts (not in git)")
+    wb.add_argument("--s0a", default="2023-07-15", help="target date of S0a")
+    wb.add_argument("--s0b", default="2025-10-15", help="target date of S0b")
+    wb.add_argument("--retry-errors", action="store_true", help="look up again the rows where archive.org did not answer")
+    wb.add_argument("--min-interval", type=float, default=1.0, help="seconds between archive.org requests (default 1; raise it if archive.org pushes back)")
+    wb.add_argument("--limit", type=int, default=None)
+    wb.set_defaults(func=cmd_wayback)
     return parser
 
 
