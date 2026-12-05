@@ -40,6 +40,19 @@ uv pip install -e ".[dev,render]"            # render is optional: headless Chro
 
 The frame lists Indian country domains from the Tranco list (government, education and general strata), the websites of NIFTY-500 companies, and the developer sites of top free apps on Google Play India, each with a sector and the rule that gave it. The crawler finds the policy, notice and grievance pages of each site, stores their text and raw page under `data/` (not in git) and appends one row per document to a manifest: domain, URL, kind, fetch time, status, SHA-256 of the text and language. A site that refuses us is logged as `blocked` and left alone; robots.txt is read first and obeyed, and no site gets more than one request per second.
 
+### Annotation tool
+
+A local page for labelling sentences against the checklist, and a validator for the files it writes. It binds to 127.0.0.1, loads nothing from the network, and writes files outside this repository.
+
+```bash
+consentcheck annotate serve --gold ../BTP-DRAFT-REPO/corpus/gold --round pilot --annotator A1 \
+    --manifest ../BTP-DRAFT-REPO/corpus/gold/pilot/manifest.csv --data ../BTP-DRAFT-REPO/data/pilot
+consentcheck annotate validate ../BTP-DRAFT-REPO/corpus/gold/pilot/A1 \
+    --manifest ../BTP-DRAFT-REPO/corpus/gold/pilot/manifest.csv --data ../BTP-DRAFT-REPO/data/pilot
+```
+
+The page shows each document's sentences under their headings, a checkbox per checklist item, a label per item for the whole document, notes, hesitations and an active-time timer. It never shows or suggests a label from a model. "Fill from my sentence labels" fills only fixed `na`, `absent` for items with no tagged sentence, and the evidence list from the annotator's own tags; `present` and `partial` are always typed by the annotator. By default the server is blind: it cannot open another annotator's folder. The item ids and the document kinds they apply to come from the checklist YAML (`--checklist`, or `$CONSENTCHECK_CHECKLIST`, or `BTP-DRAFT-REPO/docs/checklist.yaml` next to this repository). `--manifest` and `--data` take either the crawler's manifest or the pilot manifest. The file format and the 13 validator rules are in the project's annotation guideline.
+
 ### Browser extension
 
 ```bash
@@ -58,6 +71,7 @@ After changing the files in `src/consentcheck/checklist/`, run `consentcheck exp
 |---|---|
 | `src/consentcheck/` | Python package: discovery, fetching, extraction, segmentation, rules baseline, aggregation, report, CLI |
 | `src/consentcheck/checklist/` | Checklist files (generated), the M0 rules and the loader |
+| `src/consentcheck/annotate/` | Annotation page, annotation file store and validator |
 | `extension/` | Browser extension (Manifest V3) and its tests |
 | `tests/` | Python tests, with small invented HTML fixtures |
 
