@@ -254,6 +254,17 @@ class WaybackManifest:
             with self.path.open("w", newline="", encoding="utf-8") as fh:
                 csv.DictWriter(fh, fieldnames=FIELDS).writeheader()
 
+    def drop_errors(self) -> int:
+        """Remove rows that failed because archive.org did not answer, so a rerun looks them up again."""
+        with self.path.open(newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        keep = [r for r in rows if r["status"] != ERROR]
+        with self.path.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=FIELDS)
+            w.writeheader()
+            w.writerows(keep)
+        return len(rows) - len(keep)
+
     def done(self) -> set[tuple[str, str]]:
         with self.path.open(newline="", encoding="utf-8") as fh:
             return {(r["domain"], r["snapshot"]) for r in csv.DictReader(fh)}
@@ -282,13 +293,16 @@ def known_policy_urls(live_manifest: Path | None, hints: dict[str, str]) -> dict
 
 
 def run(domains: list[str], targets: dict[str, date], manifest: Path, data: Path | None, live_manifest: Path | None,
-        hints: dict[str, str] | None = None, archive: Archive | None = None, progress=None) -> dict[str, dict[str, int]]:
+        hints: dict[str, str] | None = None, archive: Archive | None = None, progress=None,
+        retry_errors: bool = False, min_interval: float = 1.0) -> dict[str, dict[str, int]]:
     out = WaybackManifest(manifest)
+    if retry_errors:
+        out.drop_errors()
     known = known_policy_urls(live_manifest, hints or {})
     done = out.done()
     counts: dict[str, dict[str, int]] = {label: {} for label in targets}
     own = archive is None
-    archive = archive or Archive()
+    archive = archive or Archive(min_interval=min_interval)
     try:
         history = SiteHistory(archive, data)
         for domain in domains:

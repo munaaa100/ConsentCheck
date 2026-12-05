@@ -170,6 +170,7 @@ def cmd_wayback(args: argparse.Namespace) -> int:
         domains[: args.limit], targets, Path(args.manifest), Path(args.data), Path(args.live_manifest) if args.live_manifest else None,
         hints={r.domain: r.policy_hint for r in frame},
         progress=lambda d, label, st: print(f"{d} {label}: {st}", flush=True),
+        retry_errors=args.retry_errors, min_interval=args.min_interval,
     )
     print(counts)
     return 0
@@ -222,6 +223,8 @@ def build_parser() -> argparse.ArgumentParser:
     wb.add_argument("--data", default="data/wayback", help="folder for archived texts (not in git)")
     wb.add_argument("--s0a", default="2023-07-15", help="target date of S0a")
     wb.add_argument("--s0b", default="2025-10-15", help="target date of S0b")
+    wb.add_argument("--retry-errors", action="store_true", help="look up again the rows where archive.org did not answer")
+    wb.add_argument("--min-interval", type=float, default=1.0, help="seconds between archive.org requests (default 1; raise it if archive.org pushes back)")
     wb.add_argument("--limit", type=int, default=None)
     wb.set_defaults(func=cmd_wayback)
     return parser

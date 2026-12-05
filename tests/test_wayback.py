@@ -101,3 +101,11 @@ def test_coverage_table(tmp_path):
         m.write(wayback.WaybackRow(d, "S0b", "2025-10-15", b))
     text = coverage(tmp_path / "m.csv", {"a.in": ("government", "Government"), "b.in": ("nifty500", "Financial services")})
     assert "| **All** | **2** | **2 (100%)** | **1 (50%)** | **1 (50%)** |" in text
+
+
+def test_retry_errors_drops_only_failed_rows(tmp_path):
+    m = wayback.WaybackManifest(tmp_path / "m.csv")
+    m.write(wayback.WaybackRow("a.in", "S0a", "2023-07-15", "archive_error"))
+    m.write(wayback.WaybackRow("b.in", "S0a", "2023-07-15", "no_capture"))
+    assert m.drop_errors() == 1
+    assert m.done() == {("b.in", "S0a")}
