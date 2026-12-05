@@ -13,12 +13,23 @@ import torch
 from transformers import (AutoModelForMaskedLM, AutoTokenizer, DataCollatorForLanguageModeling, Trainer,
                           TrainingArguments)
 
-BASE = "answerdotai/ModernBERT-base"
 BLOCK = 512
 EPOCHS = 2.0
 OUT = "/kaggle/working/encoder-dapt"
 SEED = 2026
 
+
+def local_base():
+    """The base encoder attached as a Kaggle model, so the run needs no internet."""
+    for cfg in sorted(glob.glob("/kaggle/input/**/config.json", recursive=True)):
+        d = os.path.dirname(cfg)
+        if "encoder-dapt" in d or not os.path.exists(os.path.join(d, "tokenizer.json")):
+            continue
+        if json.load(open(cfg)).get("model_type") == "modernbert":
+            return d
+    return "answerdotai/ModernBERT-base"
+
+BASE = local_base()
 random.seed(SEED)
 torch.manual_seed(SEED)
 

@@ -19,10 +19,20 @@ ITEMS = ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D11", "
          "X1", "X2", "X3"]
 SEED = 2026
 MAXLEN = 256
-BASE_MODEL = "answerdotai/ModernBERT-base"
 ABLATIONS = False
 SAVE = "full"
 DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def local_base():
+    """The base encoder attached as a Kaggle model, so the run needs no internet."""
+    for cfg in sorted(glob.glob("/kaggle/input/**/config.json", recursive=True)):
+        d = os.path.dirname(cfg)
+        if "encoder-dapt" in d or not os.path.exists(os.path.join(d, "tokenizer.json")):
+            continue
+        if json.load(open(cfg)).get("model_type") == "modernbert":
+            return d
+    return "answerdotai/ModernBERT-base"
 
 
 def find(name):
@@ -174,7 +184,7 @@ transfer = load("transfer.jsonl")
 gtrain, gdev, gtest = load("train.jsonl"), load("dev.jsonl"), load("test.jsonl")
 dapt = next(iter(glob.glob("/kaggle/input/**/encoder-dapt/config.json", recursive=True)), None)
 dapt = os.path.dirname(dapt) if dapt else None
-base = BASE_MODEL
+base = local_base()
 print(f"transfer {len(transfer)}, gold train {len(gtrain)}, dev {len(gdev)}, test {len(gtest)}; dapt={dapt}")
 
 configs = [("full", dapt or base, True, True)] if gtrain else [("transfer_only", dapt or base, True, False)]
