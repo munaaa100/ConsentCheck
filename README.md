@@ -40,6 +40,17 @@ uv pip install -e ".[dev,render]"            # render is optional: headless Chro
 
 The frame lists Indian country domains from the Tranco list (government, education and general strata), the websites of NIFTY-500 companies, and the developer sites of top free apps on Google Play India, each with a sector and the rule that gave it. The crawler finds the policy, notice and grievance pages of each site, stores their text and raw page under `data/` (not in git) and appends one row per document to a manifest: domain, URL, kind, fetch time, status, SHA-256 of the text and language. A site that refuses us is logged as `blocked` and left alone; robots.txt is read first and obeyed, and no site gets more than one request per second.
 
+### Transfer data
+
+```bash
+python -m consentcheck.convert c3pa   --raw path/to/C3PA_Dataset --out data/transfer/converted --html
+python -m consentcheck.convert opp115 --raw path/to/opp115 --out data/transfer/converted
+python -m consentcheck.convert mapp   --raw path/to/mapp   --out data/transfer/converted
+python -m consentcheck.convert report --out data/transfer/converted --checklist checklist.yaml
+```
+
+The converters turn the labels of C3PA, OPP-115 and the English half of MAPP into checklist item ids, following `src/consentcheck/convert/crosswalk.yaml`. A converted unit says that its text addresses an item and how close the source label is to it (equivalent, partial or related); it is training data for our own models and never a gold label. Each source gets a JSONL file and a manifest with counts and the licence note. The datasets are downloaded by hand from their owners, keep their own licences (C3PA's repository has none, so its converted data stays private), and are never committed.
+
 ### Browser extension
 
 ```bash
