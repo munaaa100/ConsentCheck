@@ -1,0 +1,185 @@
+"""Fine-tuning the encoder as a multi-label sentence classifier for the DPDP checklist items.
+
+Stage 1 trains on transfer examples (only the items a source can speak to count in the loss); stage 2 trains on
+gold train sentences. Thresholds are tuned on dev. Test predictions are written only when test.jsonl is supplied.
+Several configurations can run in one session (CONFIGS), so ablations share the same data and seeds."""
+
+import glob
+import json
+import os
+import random
+import zlib
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
+
+ITEMS = ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D11", "D12", "D13", "D15", "D16",
+         "X1", "X2", "X3"]
+SEED = 2026
+MAXLEN = 256
+BASE_MODEL = "answerdotai/ModernBERT-base"
+ABLATIONS = False
+SAVE = "full"
+DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def find(name):
+    hits = glob.glob(f"/kaggle/input/**/{name}", recursive=True)
+    return hits[0] if hits else None
+
+
+def load(name):
+    p = find(name)
+    return [json.loads(line) for line in open(p, encoding="utf-8") if line.strip()] if p else []
+
+
+def text_of(r):
+    h = r.get("heading", "")
+    return f"{h}: {r['text']}" if h else r["text"]
+
+
+def encode(rows, tok, masked):
+    enc = tok([text_of(r) for r in rows], truncation=True, max_length=MAXLEN)
+    out = []
+    for i, r in enumerate(rows):
+        y = [1.0 if it in r["labels"] else 0.0 for it in ITEMS]
+        m = [1.0 if (not masked or it in r["mask"]) else 0.0 for it in ITEMS]
+        out.append({"input_ids": enc["input_ids"][i], "y": y, "m": m})
+    return out
+
+
+def collate(batch, pad):
+    n = max(len(b["input_ids"]) for b in batch)
+    ids = torch.full((len(batch), n), pad)
+    att = torch.zeros((len(batch), n), dtype=torch.long)
+    for i, b in enumerate(batch):
+        ids[i, : len(b["input_ids"])] = torch.tensor(b["input_ids"])
+        att[i, : len(b["input_ids"])] = 1
+    return ids, att, torch.tensor([b["y"] for b in batch]), torch.tensor([b["m"] for b in batch])
+
+
+def train(model, data, tok, epochs, lr, pos_weight, bs=32):
+    if not data:
+        return
+    dl = DataLoader(data, batch_size=bs, shuffle=True, collate_fn=lambda b: collate(b, tok.pad_token_id),
+                    generator=torch.Generator().manual_seed(SEED))
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+    steps = epochs * len(dl)
+    sch = get_linear_schedule_with_warmup(opt, int(0.06 * steps), steps)
+    scaler = torch.amp.GradScaler()
+    pw = torch.tensor(pos_weight, device=DEV)
+    model.train()
+    for ep in range(epochs):
+        total = 0.0
+        for ids, att, y, m in dl:
+            ids, att, y, m = ids.to(DEV), att.to(DEV), y.to(DEV), m.to(DEV)
+            with torch.autocast("cuda", dtype=torch.float16):
+                logits = model(input_ids=ids, attention_mask=att).logits.float()
+            loss = torch.nn.functional.binary_cross_entropy_with_logits(logits, y, pos_weight=pw, reduction="none")
+            loss = (loss * m).sum() / m.sum().clamp(min=1)
+            opt.zero_grad()
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            scaler.step(opt)
+            scaler.update()
+            sch.step()
+            total += loss.item()
+        print(f"  epoch {ep + 1}/{epochs} loss {total / len(dl):.4f}")
+
+
+@torch.no_grad()
+def probs(model, data, tok):
+    model.eval()
+    dl = DataLoader(data, batch_size=64, collate_fn=lambda b: collate(b, tok.pad_token_id))
+    out = []
+    for ids, att, _, _ in dl:
+        with torch.autocast("cuda", dtype=torch.float16):
+            out.append(torch.sigmoid(model(input_ids=ids.to(DEV), attention_mask=att.to(DEV)).logits.float()).cpu())
+    return torch.cat(out).numpy() if out else np.zeros((0, len(ITEMS)))
+
+
+def f1(y, p):
+    tp = float((y & p).sum()); fp = float((~y & p).sum()); fn = float((y & ~p).sum())
+    return 2 * tp / (2 * tp + fp + fn) if tp else 0.0
+
+
+def thresholds(y, pr):
+    """Per item, the threshold that maximises dev F1; items with no dev positive keep the global best."""
+    grid = np.arange(0.05, 0.96, 0.05)
+    yb = y.astype(bool)
+    glob_t = max(grid, key=lambda t: f1(yb, pr >= t))
+    out = []
+    for j in range(len(ITEMS)):
+        if yb[:, j].sum() == 0:
+            out.append(float(glob_t))
+        else:
+            out.append(float(max(grid, key=lambda t: f1(yb[:, j], pr[:, j] >= t))))
+    return out, float(glob_t)
+
+
+def write_preds(path, rows, pr, th):
+    with open(path, "w", encoding="utf-8") as fh:
+        for r, p in zip(rows, pr):
+            labels = [it for j, it in enumerate(ITEMS) if p[j] >= th[j]]
+            fh.write(json.dumps({"doc_id": r["doc_id"], "seg_id": r["seg_id"], "labels": labels}) + "\n")
+
+
+def run(name, base, use_transfer, use_gold, transfer, gtrain, gdev, gtest):
+    print(f"=== {name}: base={base} transfer={use_transfer} gold={use_gold}")
+    random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+    tok = AutoTokenizer.from_pretrained(base)
+    extra = {"reference_compile": False} if AutoConfig.from_pretrained(base).model_type == "modernbert" else {}
+    model = AutoModelForSequenceClassification.from_pretrained(
+        base, num_labels=len(ITEMS), problem_type="multi_label_classification", **extra).to(DEV)
+    if use_transfer:
+        tr = encode(transfer, tok, masked=True)
+        train(model, tr, tok, epochs=2, lr=3e-5, pos_weight=[2.0] * len(ITEMS))
+    if use_gold:
+        ys = np.array([[it in r["labels"] for it in ITEMS] for r in gtrain], dtype=float)
+        pos = ys.sum(0)
+        pw = [float(min(10.0, max(1.0, (len(ys) - p) / max(p, 1.0) / 4))) for p in pos]
+        train(model, encode(gtrain, tok, masked=False), tok, epochs=8, lr=2e-5, pos_weight=pw, bs=16)
+    if not gdev:
+        hold = [r for r in transfer if zlib.crc32(r["site"].encode()) % 20 == 0][:3000]
+        ph = probs(model, encode(hold, tok, masked=True), tok)
+        yh = np.array([[it in r["labels"] for it in ITEMS] for r in hold], dtype=bool)
+        mh = np.array([[it in r["mask"] for it in ITEMS] for r in hold], dtype=bool)
+        print(f"  no gold dev; transfer hold-out micro F1 at 0.5: {f1(yh & mh, (ph >= 0.5) & mh):.3f} on {len(hold)}")
+        return
+    dev_data = encode(gdev, tok, masked=False)
+    pd_ = probs(model, dev_data, tok)
+    ydev = np.array([[it in r["labels"] for it in ITEMS] for r in gdev])
+    th, gt = thresholds(ydev, pd_)
+    os.makedirs(f"/kaggle/working/{name}", exist_ok=True)
+    write_preds(f"/kaggle/working/{name}/dev_pred.jsonl", gdev, pd_, th)
+    json.dump({"items": ITEMS, "thresholds": th, "global_threshold": gt, "base": base,
+               "transfer": use_transfer, "gold": use_gold, "maxlen": MAXLEN, "seed": SEED},
+              open(f"/kaggle/working/{name}/config.json", "w"), indent=2)
+    dev_f1 = f1(ydev.astype(bool), pd_ >= np.array(th))
+    print(f"  dev micro F1 {dev_f1:.3f} (tuned on dev, optimistic)")
+    if gtest:
+        write_preds(f"/kaggle/working/{name}/test_pred.jsonl", gtest, probs(model, encode(gtest, tok, False), tok), th)
+        print("  test predictions written")
+    if SAVE == name:
+        model.save_pretrained(f"/kaggle/working/{name}/model")
+        tok.save_pretrained(f"/kaggle/working/{name}/model")
+    del model
+    torch.cuda.empty_cache()
+
+
+transfer = load("transfer.jsonl")
+gtrain, gdev, gtest = load("train.jsonl"), load("dev.jsonl"), load("test.jsonl")
+dapt = next(iter(glob.glob("/kaggle/input/**/encoder-dapt/config.json", recursive=True)), None)
+dapt = os.path.dirname(dapt) if dapt else None
+base = BASE_MODEL
+print(f"transfer {len(transfer)}, gold train {len(gtrain)}, dev {len(gdev)}, test {len(gtest)}; dapt={dapt}")
+
+configs = [("full", dapt or base, True, True)] if gtrain else [("transfer_only", dapt or base, True, False)]
+if ABLATIONS:
+    configs += [("no_dapt", base, True, True), ("no_transfer", dapt or base, False, True),
+                ("transfer_only", dapt or base, True, False)]
+for name, b, t, g in configs:
+    run(name, b, t, g, transfer, gtrain, gdev, gtest)
