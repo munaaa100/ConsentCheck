@@ -22,7 +22,11 @@ describe("manifest", () => {
     expect(manifest.optional_host_permissions.length).toBeGreaterThan(0);
   });
   it("ships the checklist exported from the Python side", () => {
-    expect(checklist.items).toHaveLength(13);
-    expect(checklist.status).toBe("unverified");
+    expect(checklist.items.map((i) => i.id)).toHaveLength(21);
+    expect(checklist.items.map((i) => i.id)).toEqual(
+      expect.arrayContaining(["D01", "D16", "F1", "F2", "X1", "X2", "X3"]),
+    );
+    expect(checklist.version).toBe("v1");
+    expect(checklist.status).toMatch(/^verified/);
   });
 });

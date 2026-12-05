@@ -1,0 +1,295 @@
+# Generated from the project's checklist source by tools/export_checklist.py. Do not edit by hand.
+version: v1
+date: '2026-12-04'
+dpdp:
+  D01:
+    gdpr:
+      items: [G07]
+      relation: related
+      note: Art.14(1)(d) asks for categories, and only when data is not obtained from the person; Art.13 has no counterpart.
+    ccpa:
+      items: [C04, C22]
+      relation: related
+      note: CCPA asks for categories in the statute's enumerated terms; DPDP asks for an itemised description.
+  D02:
+    gdpr:
+      items: [G03]
+      relation: partial
+      note: GDPR also asks for the legal basis of each purpose.
+    ccpa:
+      items: [C14, C22]
+      relation: partial
+      note: CCPA asks for the business or commercial purposes for collecting, selling or sharing.
+  D03:
+    gdpr:
+      items: []
+      relation: none
+      note: Closest is Art.13(2)(e), which is about whether data must be provided, not what processing enables.
+    ccpa:
+      items: []
+      relation: none
+      note: ''
+  D04:
+    gdpr:
+      items: [G10]
+      relation: partial
+      note: Art.13(2)(c) asks only that the right exists; Art.7(3) adds the same ease test.
+    ccpa:
+      items: [C09, C21]
+      relation: related
+      note: Opting out of sale or sharing stops one use; it is not withdrawal of consent. §7004(a)(2) has a similar symmetry test for choices.
+  D05:
+    gdpr:
+      items: [G09]
+      relation: partial
+      note: GDPR lists more rights (restriction, objection, portability) and asks that the rights exist, not for the means.
+    ccpa:
+      items: [C05, C06, C07, C08, C12]
+      relation: partial
+      note: CCPA rights to delete, correct and know, and the methods to use them (C3PA L5 to L8, L12).
+  D06:
+    gdpr:
+      items: []
+      relation: none
+      note: ''
+    ccpa:
+      items: []
+      relation: none
+      note: Authorised agents act for living consumers (§7011(e)(3)(H)); not the same.
+  D07:
+    gdpr:
+      items: []
+      relation: none
+      note: GDPR has no internal grievance duty; Art.12(3) sets one month for answering rights requests.
+    ccpa:
+      items: []
+      relation: none
+      note: §1798.130(a)(2) sets 45 days for requests, not for grievances.
+  D08:
+    gdpr:
+      items: [G11]
+      relation: partial
+      note: GDPR asks that the right exists; DPDP asks for the manner of complaining.
+    ccpa:
+      items: []
+      relation: none
+      note: ''
+  D09:
+    gdpr:
+      items: [G01, G02]
+      relation: partial
+      note: GDPR asks for the controller's identity and contact and the DPO's contact; Art.37(7) also requires publishing the DPO's contact.
+    ccpa:
+      items: [C17]
+      relation: partial
+      note: '§7011(e)(3)(J): a contact for questions or concerns about privacy practices.'
+  D10:
+    gdpr:
+      items: []
+      relation: none
+      note: ''
+    ccpa:
+      items: [C20]
+      relation: related
+      note: '§7003(b)(2): the languages in which the business ordinarily deals with consumers in California.'
+  D11:
+    gdpr:
+      items: [G16]
+      relation: related
+      note: 'Art.8: age 16 (Member States may set 13 to 15); ''reasonable efforts to verify''.'
+    ccpa:
+      items: [C19]
+      relation: related
+      note: Opt-in for under-16s applies only to sale or sharing.
+  D12:
+    gdpr:
+      items: [G08]
+      relation: related
+      note: GDPR makes the storage period a required disclosure; DPDP sets erasure duties only.
+    ccpa:
+      items: [C16]
+      relation: related
+      note: '§1798.100(a)(3): retention per category, given at or before collection.'
+  D13:
+    gdpr:
+      items: []
+      relation: none
+      note: ''
+    ccpa:
+      items: []
+      relation: none
+      note: ''
+  D14:
+    gdpr:
+      items: []
+      relation: none
+      note: ''
+    ccpa:
+      items: []
+      relation: none
+      note: ''
+  D15:
+    gdpr:
+      items: []
+      relation: none
+      note: ''
+    ccpa:
+      items: [C19]
+      relation: related
+      note: '''Sharing'' means cross-context behavioural advertising, which needs opt-in for under-16s.'
+  D16:
+    gdpr:
+      items: []
+      relation: none
+      note: Art.12(6) lets a controller ask for more information to confirm identity; it is not a disclosure duty.
+    ccpa:
+      items: [C18]
+      relation: partial
+      note: '§7011(e)(3)(E): the verification process, including any information the consumer must provide.'
+  F1:
+    gdpr:
+      items: [G17, G15]
+      relation: related
+      note: 'Art.7(2): a consent request clearly distinguishable from other matters; Art.12(1): easily accessible form.'
+    ccpa:
+      items: [C22]
+      relation: related
+      note: §7012(f) allows a link straight to the right section of the policy, which is weaker than standing alone.
+  F2:
+    gdpr:
+      items: [G15, G17]
+      relation: related
+      note: Art.12(1) and Art.7(2) both say 'clear and plain language'.
+    ccpa:
+      items: [C20]
+      relation: related
+      note: '§7003(a): plain, straightforward language, no technical or legal jargon.'
+  X1:
+    gdpr:
+      items: []
+      relation: none
+      note: 'Analogue: names the GDPR.'
+    ccpa:
+      items: []
+      relation: none
+      note: 'Analogue: names the CCPA or CPRA.'
+  X2:
+    gdpr:
+      items: []
+      relation: none
+      note: ''
+    ccpa:
+      items: []
+      relation: none
+      note: ''
+  X3:
+    gdpr:
+      items: []
+      relation: none
+      note: ''
+    ccpa:
+      items: [C01]
+      relation: equivalent
+      note: CCPA requires the date (and a yearly update); DPDP does not.
+gdpr:
+  G01: [D09]
+  G02: [D09]
+  G03: [D02]
+  G04: []
+  G05: []
+  G06: []
+  G07: [D01]
+  G08: [D12]
+  G09: [D05]
+  G10: [D04]
+  G11: [D08]
+  G12: []
+  G13: []
+  G14: []
+  G15: [F1, F2]
+  G16: [D11]
+  G17: [F1, F2]
+ccpa:
+  C01: [X3]
+  C02: []
+  C03: []
+  C04: [D01]
+  C05: [D05]
+  C06: [D05]
+  C07: [D05]
+  C08: [D05]
+  C09: [D04]
+  C10: []
+  C11: []
+  C12: [D05]
+  C13: []
+  C14: [D02]
+  C15: []
+  C16: [D12]
+  C17: [D09]
+  C18: [D16]
+  C19: [D11, D15]
+  C20: [D10, F2]
+  C21: [D04]
+  C22: [D01, D02, F1]
+c3pa:
+- label: L1
+  name: Updated privacy policy
+  ccpa: C01
+  dpdp: [X3]
+  relation: equivalent
+- label: L2
+  name: Categories of PI sold
+  ccpa: C02
+  dpdp: []
+  relation: none
+- label: L3
+  name: Categories of PI shared / disclosed
+  ccpa: C03
+  dpdp: []
+  relation: none
+- label: L4
+  name: Categories of PI collected
+  ccpa: C04
+  dpdp: [D01]
+  relation: related
+- label: L5
+  name: Description of right to delete
+  ccpa: C05
+  dpdp: [D05]
+  relation: partial
+- label: L6
+  name: Description of right to correct information
+  ccpa: C06
+  dpdp: [D05]
+  relation: partial
+- label: L7
+  name: Description of right to know PI collected
+  ccpa: C07
+  dpdp: [D05]
+  relation: partial
+- label: L8
+  name: Description of right to know PI sold / shared
+  ccpa: C08
+  dpdp: [D05]
+  relation: related
+- label: L9
+  name: Description of right to opt-out of sale or sharing of PI
+  ccpa: C09
+  dpdp: [D04]
+  relation: related
+- label: L10
+  name: Description of right to limit use of PI
+  ccpa: C10
+  dpdp: []
+  relation: none
+- label: L11
+  name: Description of right to non-discrimination of exercising rights
+  ccpa: C11
+  dpdp: []
+  relation: none
+- label: L12
+  name: Methods to exercise rights
+  ccpa: C12
+  dpdp: [D05]
+  relation: partial
