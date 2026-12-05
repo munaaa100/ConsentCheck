@@ -23,6 +23,9 @@ ABLATIONS = False
 SAVE = "full"
 DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+if not torch.cuda.is_available():
+    raise SystemExit("No GPU in this session. Turn on a GPU accelerator (it needs a phone-verified Kaggle account).")
+
 
 def local_base():
     """The base encoder attached as a Kaggle model, so the run needs no internet."""

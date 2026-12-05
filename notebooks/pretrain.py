@@ -18,6 +18,9 @@ EPOCHS = 2.0
 OUT = "/kaggle/working/encoder-dapt"
 SEED = 2026
 
+if not torch.cuda.is_available():
+    raise SystemExit("No GPU in this session. Turn on a GPU accelerator (it needs a phone-verified Kaggle account).")
+
 
 def local_base():
     """The base encoder attached as a Kaggle model, so the run needs no internet."""
