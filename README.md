@@ -33,12 +33,12 @@ The command fetches politely: it reads `robots.txt`, makes at most one request p
 
 ```bash
 uv pip install -e ".[dev,render]"            # render is optional: headless Chrome for script-built pages
-.venv/bin/consentcheck sample build -o frame.csv          # Tranco .in domains, NIFTY-500 sites, Google Play India
+.venv/bin/consentcheck sample build -o frame.csv --skip-play   # Tranco .in domains and NIFTY-500 sites
 .venv/bin/consentcheck sample pilot --frame frame.csv -o pilot.csv
 .venv/bin/consentcheck crawl --frame pilot.csv --manifest manifest.csv --data data/snapshots --render
 ```
 
-The frame lists Indian country domains from the Tranco list (government, education and general strata), the websites of NIFTY-500 companies, and the developer sites of top free apps on Google Play India, each with a sector and the rule that gave it. The crawler finds the policy, notice and grievance pages of each site, stores their text and raw page under `data/` (not in git) and appends one row per document to a manifest: domain, URL, kind, fetch time, status, SHA-256 of the text and language. A site that refuses us is logged as `blocked` and left alone; robots.txt is read first and obeyed, and no site gets more than one request per second.
+The frame lists Indian country domains from the Tranco list (government, education and general strata), and the websites of NIFTY-500 companies (optionally also the developer sites of top free apps on Google Play India), each with a sector and the rule that gave it. The crawler finds the policy, notice and grievance pages of each site, stores their text and raw page under `data/` (not in git) and appends one row per document to a manifest: domain, URL, kind, fetch time, status, SHA-256 of the text and language. A site that refuses us is logged as `blocked` and left alone; robots.txt is read first and obeyed, and no site gets more than one request per second.
 
 ### Annotation tool
 
@@ -64,6 +64,17 @@ python -m consentcheck.convert report --out data/transfer/converted --checklist 
 
 The converters turn the labels of C3PA, OPP-115 and the English half of MAPP into checklist item ids, following `src/consentcheck/convert/crosswalk.yaml`. A converted unit says that its text addresses an item and how close the source label is to it (equivalent, partial or related); it is training data for our own models and never a gold label. Each source gets a JSONL file and a manifest with counts and the licence note. The datasets are downloaded by hand from their owners, keep their own licences (C3PA's repository has none, so its converted data stays private), and are never committed.
 
+### Training
+
+```bash
+python -m consentcheck.train corpus --roots data/snapshots data/wayback --exclude-splits splits.csv --out corpus.jsonl
+python -m consentcheck.train transfer --converted data/transfer/converted --out transfer.jsonl
+python -m consentcheck.train baseline --gold test.jsonl --out m0.jsonl
+python -m consentcheck.train score --gold test.jsonl --pred m0.jsonl --out m0-score.json
+```
+
+`corpus` gathers unlabelled policy texts for domain-adaptive pre-training, leaving out the development and test sites. `transfer` turns the converted corpora into multi-label training examples with a mask for the items each source cannot reach. `baseline` runs the rules (M0) sentence by sentence, and `score` reports per-item precision, recall and F1 at sentence and document level with bootstrap intervals over documents. `notebooks/pretrain.py` and `notebooks/finetune.py` run on a Kaggle GPU: masked-language-model pre-training of ModernBERT-base on the corpus, then transfer training, fine-tuning on the gold training split and per-item thresholds chosen on the development split.
+
 ### Browser extension
 
 ```bash
@@ -83,6 +94,9 @@ After changing the files in `src/consentcheck/checklist/`, run `consentcheck exp
 | `src/consentcheck/` | Python package: discovery, fetching, extraction, segmentation, rules baseline, aggregation, report, CLI |
 | `src/consentcheck/checklist/` | Checklist files (generated), the M0 rules and the loader |
 | `src/consentcheck/annotate/` | Annotation page, annotation file store and validator |
+| `src/consentcheck/convert/` | Converters for C3PA, OPP-115 and MAPP |
+| `src/consentcheck/train/` | Training data, rules baseline at sentence level, scoring |
+| `notebooks/` | Kaggle scripts for pre-training and fine-tuning |
 | `extension/` | Browser extension (Manifest V3) and its tests |
 | `tests/` | Python tests, with small invented HTML fixtures |
 
