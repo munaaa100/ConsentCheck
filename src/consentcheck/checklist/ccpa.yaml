@@ -1,0 +1,138 @@
+# Generated from the project's checklist source by tools/export_checklist.py. Do not edit by hand.
+version: v1
+status: verified; legal review pending
+date: '2026-12-04'
+law: CCPA
+items:
+- id: C01
+  law: CCPA
+  c3pa: L1
+  duty: Date the privacy policy was last updated (and a yearly update)
+  source: §1798.130(a)(5); §7011(e)(4)
+  dpdp: [X3]
+- id: C02
+  law: CCPA
+  c3pa: L2
+  duty: Categories of personal information sold or shared in the past 12 months, or that none were
+  source: §1798.130(a)(5)(C)(i); §7011(e)(1)(D)
+  dpdp: []
+- id: C03
+  law: CCPA
+  c3pa: L3
+  duty: Categories of personal information disclosed for a business purpose in the past 12 months, or that none were
+  source: §1798.130(a)(5)(C)(ii); §7011(e)(1)(H)
+  dpdp: []
+- id: C04
+  law: CCPA
+  c3pa: L4
+  duty: Categories of personal information collected in the past 12 months
+  source: §1798.130(a)(5)(B)(i); §7011(e)(1)(A)
+  dpdp: [D01]
+- id: C05
+  law: CCPA
+  c3pa: L5
+  duty: Right to delete
+  source: §7011(e)(2)(B); §1798.130(a)(5)(A)
+  dpdp: [D05]
+- id: C06
+  law: CCPA
+  c3pa: L6
+  duty: Right to correct
+  source: §7011(e)(2)(C)
+  dpdp: [D05]
+- id: C07
+  law: CCPA
+  c3pa: L7
+  duty: Right to know the personal information collected
+  source: §7011(e)(2)(A)
+  dpdp: [D05]
+- id: C08
+  law: CCPA
+  c3pa: L8
+  duty: Right to know the personal information sold or shared, and to whom
+  source: §1798.130(a)(5)(A)
+  dpdp: [D05]
+- id: C09
+  law: CCPA
+  c3pa: L9
+  duty: Right to opt out of sale or sharing
+  source: §7011(e)(2)(D); §1798.135(a)(1)
+  dpdp: [D04]
+- id: C10
+  law: CCPA
+  c3pa: L10
+  duty: Right to limit the use and disclosure of sensitive personal information
+  source: §7011(e)(2)(E); §1798.135(a)(2)
+  dpdp: []
+- id: C11
+  law: CCPA
+  c3pa: L11
+  duty: Right not to be retaliated against (non-discrimination)
+  source: §7011(e)(2)(H)
+  dpdp: []
+- id: C12
+  law: CCPA
+  c3pa: L12
+  duty: Methods to exercise the rights (two or more designated methods)
+  source: §1798.130(a)(1)(A); §7011(e)(3)(A)
+  dpdp: [D05]
+- id: C13
+  law: CCPA
+  c3pa: null
+  duty: Categories of sources of personal information
+  source: §1798.130(a)(5)(B)(ii)
+  dpdp: []
+- id: C14
+  law: CCPA
+  c3pa: null
+  duty: Business or commercial purposes for collecting, selling or sharing
+  source: §1798.130(a)(5)(B)(iii); §7011(e)(1)(C)
+  dpdp: [D02]
+- id: C15
+  law: CCPA
+  c3pa: null
+  duty: Categories of third parties to whom personal information is disclosed
+  source: §1798.130(a)(5)(B)(iv)
+  dpdp: []
+- id: C16
+  law: CCPA
+  c3pa: null
+  duty: Retention period for each category, or the criteria for it
+  source: §1798.100(a)(3); §7012(e)(4)
+  dpdp: [D12]
+- id: C17
+  law: CCPA
+  c3pa: null
+  duty: Contact for questions or concerns about privacy practices
+  source: §7011(e)(3)(J)
+  dpdp: [D09]
+- id: C18
+  law: CCPA
+  c3pa: null
+  duty: How requests are verified, including what the consumer must provide
+  source: §7011(e)(3)(E)
+  dpdp: [D16]
+- id: C19
+  law: CCPA
+  c3pa: null
+  duty: 'Consumers under 16: opt-in before sale or sharing, and a statement of actual knowledge'
+  source: §1798.120(c); §7011(e)(1)(G)
+  dpdp: [D11, D15]
+- id: C20
+  law: CCPA
+  c3pa: null
+  duty: Plain language, readable format, languages and accessibility
+  source: §7003(a); §7003(b)(2); §7011(b)
+  dpdp: [D10, F2]
+- id: C21
+  law: CCPA
+  c3pa: null
+  duty: Symmetry in choice
+  source: §7004(a)(2)
+  dpdp: [D04]
+- id: C22
+  law: CCPA
+  c3pa: null
+  duty: 'Notice at collection: categories, purposes, sale or sharing, retention, and links'
+  source: §1798.100(a); §7012(f)
+  dpdp: [D01, D02, F1]

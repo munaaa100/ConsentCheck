@@ -1,0 +1,129 @@
+# M0 rules for the DPDP items, keyed by item id (ids come from dpdp.yaml, which is generated).
+# kind: phrases  group 0 is the anchor; the other groups must match within `window` sentences of it.
+# kind: manual   M0 cannot judge the item; it is reported as unknown.
+# Phrases starting with "re:" are regular expressions. The phrase lists are starter lists, not tuned.
+rules:
+  D01:
+    kind: phrases
+    groups:
+    - en: [personal data we collect, personal information we collect, information we collect, data we collect, categories of personal, types of personal, we collect the following, we may collect, we collect your]
+      hi: [एकत्र की जाने वाली जानकारी, हम जो जानकारी एकत्र करते हैं, एकत्र किया गया व्यक्तिगत डेटा]
+  D02:
+    kind: phrases
+    groups:
+    - en: [purposes for which, purpose of processing, purposes of processing, how we use, we use your personal, we use your information, we use the information, we use this information, we process your]
+      hi: [उद्देश्य, हम आपकी जानकारी का उपयोग]
+  D03:
+    kind: phrases
+    groups:
+    - en: [to provide our services, to provide the services, to provide you with, to deliver our services, to enable you to, to personalise your, to personalize your, to operate our]
+      hi: [सेवाएं प्रदान करने, सेवाएँ प्रदान करने, सेवाएं उपलब्ध]
+  D04:
+    kind: phrases
+    window: 2
+    groups:
+    - en: [withdraw your consent, withdraw consent, withdrawal of consent, withdrawing your consent, revoke your consent, revoke consent]
+      hi: [सहमति वापस, सहमति रद्द]
+    - en: [by emailing, by writing to, by contacting, email us, write to us, contact us, account settings, privacy settings, settings page, in the app, preferences, 're:[\w.+-]+@[\w-]+(\.[\w-]+)+']
+      hi: [ईमेल, सेटिंग]
+  D05:
+    kind: phrases
+    window: 3
+    groups:
+    - en: [right to access, right of access, right to correct, right to rectif, right to erasure, right to delete, right to request, right to update, 'access, correct', correction and erasure, request erasure, request deletion, request access to, your rights]
+      hi: [पहुँच का अधिकार, सुधार का अधिकार, मिटाने का अधिकार, अपने अधिकार]
+    - en: [to exercise, exercise your, submit a request, request form, write to us, email us, contact us at, you can contact, by emailing, by writing, 're:[\w.+-]+@[\w-]+(\.[\w-]+)+']
+      hi: [अनुरोध भेज, संपर्क करें, ईमेल]
+  D06:
+    kind: phrases
+    groups:
+    - en: [right to nominate, nominate another individual, nominate any other, nominate a person, nominee]
+      hi: [नामित करने का अधिकार, नामांकित]
+  D07:
+    kind: phrases
+    window: 4
+    groups:
+    - en: [grievance officer, grievance redressal, grievance redressal officer, redressal mechanism, grievances, grievance]
+      hi: [शिकायत निवारण, शिकायत अधिकारी, शिकायत]
+    - en: ['re:\bwithin\s+(\d+|[a-z]+(-[a-z]+)?)\s+(working\s+|business\s+|calendar\s+)?days\b', ninety days, 90 days, 're:\b(\d+|[a-z]+)\s+(working\s+|business\s+)?days\s+of\s+(receipt|receiving)']
+      hi: [दिनों के भीतर, दिन के भीतर, 90 दिन]
+  D08:
+    kind: phrases
+    window: 3
+    groups:
+    - en: [data protection board of india, data protection board, the board]
+      hi: [डेटा संरक्षण बोर्ड]
+    - en: [complain, complaint, lodge, approach]
+      hi: [शिकायत]
+  D09:
+    kind: phrases
+    window: 3
+    groups:
+    - en: [data protection officer, grievance officer, nodal officer, privacy officer, dpo, questions about this, contact us, reach us at, get in touch]
+      hi: [डेटा संरक्षण अधिकारी, संपर्क करें, संपर्क]
+    - en: ['re:[\w.+-]+@[\w-]+(\.[\w-]+)+', 're:(\+91[\s-]?)?\d{2,5}[\s-]?\d{3,5}[\s-]?\d{3,5}\b', registered office, postal address]
+      hi: [पता]
+  D10:
+    kind: phrases
+    groups:
+    - en: [choose your language, select language, select your language, read this in, available in hindi, other languages, language of your choice]
+      hi: [भाषा चुनें, हिंदी में, अन्य भाषाओं में, अपनी पसंद की भाषा]
+  D11:
+    kind: phrases
+    window: 3
+    groups:
+    - en: [children, child, minor, minors, under the age of 18, under 18, under 13, under 16, under the age of]
+      hi: [बच्चों, नाबालिग]
+    - en: [parental consent, consent of the parent, consent of a parent, consent of parents, verifiable, legal guardian, parent or guardian, parents or guardians]
+      hi: [माता-पिता की सहमति, अभिभावक]
+  D12:
+    kind: phrases
+    window: 2
+    groups:
+    - en: [retain, retention, we keep your, we store your, delete your personal, erase your personal, stored for]
+      hi: [संग्रहीत, रखा जाएगा, हटा दिया जाएगा]
+    - en: [as long as, for a period of, until the purpose, no longer needed, no longer necessary, no longer required, 're:\b\d+\s+(days|months|years)\b']
+      hi: [जब तक, अवधि]
+  D13:
+    kind: phrases
+    groups:
+    - en: [consent manager, consent managers]
+      hi: [सहमति प्रबंधक]
+  D14:
+    kind: phrases
+    window: 3
+    groups:
+    - en: [existing users, existing customers, you previously consented, consent you gave earlier, consent you have given, consent given before]
+      hi: [पहले दी गई सहमति, मौजूदा उपयोगकर्ता]
+    - en: [privacy policy, notice, withdraw, grievance, data protection board]
+      hi: [गोपनीयता नीति]
+  D15:
+    kind: phrases
+    window: 3
+    groups:
+    - en: [targeted advertising, targeted ads, personalised ads, personalized ads, behavioural monitoring, behavioral monitoring, behavioural advertising, behavioral advertising, tracking]
+      hi: [लक्षित विज्ञापन, व्यवहार की निगरानी, ट्रैकिंग]
+    - en: [children, child, minor, minors, under 18, under the age of 18]
+      hi: [बच्चों, नाबालिग]
+  D16:
+    kind: phrases
+    groups:
+    - en: [registered email, registered mobile, registered phone, customer id, account id, username, verify your identity, identify you, 're:\bidentity (verification|proof)\b']
+      hi: [पंजीकृत ईमेल, पंजीकृत मोबाइल नंबर, उपयोगकर्ता नाम, पहचान सत्यापित]
+  F1: {kind: manual}
+  F2: {kind: manual}
+  X1:
+    kind: phrases
+    groups:
+    - en: [digital personal data protection, dpdp act, dpdp rules, dpdpa, 'act, 2023']
+      hi: [डिजिटल व्यक्तिगत डेटा संरक्षण, डिजिटल वैयक्तिक डेटा संरक्षण, डीपीडीपी]
+  X2:
+    kind: phrases
+    groups:
+    - en: [residents of the eea, european economic area, california residents, residents of california, if you are located in, for users in, residents of india]
+      hi: [भारत के निवासियों, यूरोपीय]
+  X3:
+    kind: phrases
+    groups:
+    - en: [last updated, last revised, last modified, effective date, effective from, updated on]
+      hi: [अंतिम अद्यतन, अंतिम बार अपडेट, प्रभावी तिथि]

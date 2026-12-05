@@ -6,7 +6,7 @@ ConsentCheck checks what a website's privacy policy and notices tell you, agains
 
 ## Status
 
-Early development. A first skeleton runs end to end with a rules baseline (M0) and an unverified checklist (v0, DPDP column only). The checklist, data and trained models are still being built, so treat every result as a demonstration of the pipeline, not a finding about any site.
+Early development. A first skeleton runs end to end with a rules baseline (M0) and checklist v1 (21 DPDP items, with GDPR and CCPA items and a crosswalk; checked against the law texts, legal review pending). The checklist, data and trained models are still being built, so treat every result as a demonstration of the pipeline, not a finding about any site.
 
 ## What it will do
 
@@ -50,14 +50,14 @@ npm test
 
 Then open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and select the `extension/` folder. Open a site, click the ConsentCheck button, then "Check this site's privacy policy". The panel has an India (DPDP) tab; the EU and California tabs are placeholders. The extension asks for `activeTab` and, only when the policy lives on another origin, for access to that origin at the moment you click. It sends nothing anywhere.
 
-After editing `src/consentcheck/checklist/dpdp.yaml`, run `consentcheck export-checklist` to refresh `extension/lib/dpdp.json`.
+After changing the files in `src/consentcheck/checklist/`, run `consentcheck export-checklist` to refresh `extension/lib/dpdp.json`.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `src/consentcheck/` | Python package: discovery, fetching, extraction, segmentation, rules baseline, aggregation, report, CLI |
-| `src/consentcheck/checklist/` | Checklist files and the loader |
+| `src/consentcheck/checklist/` | Checklist files (generated), the M0 rules and the loader |
 | `extension/` | Browser extension (Manifest V3) and its tests |
 | `tests/` | Python tests, with small invented HTML fixtures |
 

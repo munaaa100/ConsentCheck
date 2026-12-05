@@ -2,7 +2,8 @@
 
 For an item with phrase groups, group 0 is the anchor. No anchor match means absent. Every other
 group must also match, within `window` sentences of an anchor match (anywhere when no window is set),
-for the item to be present. Some but not all means partial. Language items look at the document language."""
+for the item to be present. Some but not all means partial. Language items look at the document language.
+Manual items are beyond M0 and are reported as unknown."""
 
 from __future__ import annotations
 
@@ -11,10 +12,12 @@ from consentcheck.rules import METHOD_ID, match_item
 from consentcheck.types import Document, ItemLabel, Segment
 
 MAX_EVIDENCE_PER_GROUP = 3
-RANK = {"present": 2, "partial": 1, "absent": 0, "na": -1}
+RANK = {"present": 2, "partial": 1, "absent": 0, "na": -1, "unknown": -1}
 
 
 def label_item(item: Item, doc: Document, segments: list[Segment]) -> ItemLabel:
+    if item.kind == "manual":
+        return ItemLabel(doc.doc_id, item.id, "unknown", [], METHOD_ID)
     if item.kind == "language":
         value = "present" if doc.language in item.languages else "absent"
         return ItemLabel(doc.doc_id, item.id, value, [], METHOD_ID)

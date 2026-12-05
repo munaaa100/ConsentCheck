@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 DOC_KINDS = ("policy", "notice", "contact", "terms")
-LABEL_VALUES = ("present", "partial", "absent", "na")
+LABEL_VALUES = ("present", "partial", "absent", "na", "unknown")
 
 
 @dataclass(slots=True)

@@ -13,8 +13,8 @@ from consentcheck.checklist import Checklist
 from consentcheck.rules import METHOD_ID
 from consentcheck.types import Document, ItemLabel, Report, Segment
 
-VALUES = {"present", "partial", "absent", "na"}
-SYMBOL = {"present": "present", "partial": "partial", "absent": "absent", "na": "n/a"}
+VALUES = {"present", "partial", "absent", "na", "unknown"}
+SYMBOL = {"present": "present", "partial": "partial", "absent": "absent", "na": "n/a", "unknown": "unknown"}
 
 
 def build_report(
@@ -42,6 +42,8 @@ def build_report(
             {
                 "item_id": item.id,
                 "duty": item.duty,
+                "duty_type": item.duty_type,
+                "commencement": item.commencement,
                 "source": item.source,
                 "value": lab.value if lab else "absent",
                 "evidence": evidence,
@@ -117,7 +119,7 @@ def render_table(report: Report, evidence_per_item: int = 1, width: int = 100) -
     for law, items in report.items.items():
         lines.append(f"{law}")
         for it in items:
-            lines.append(f"  {it['item_id']}  {SYMBOL[it['value']]:8}  {it['duty']}  ({it['source']})")
+            lines.append(f"  {it['item_id']}  {SYMBOL[it['value']]:8}  {it['duty']}" + (f"  ({it['source']})" if it["source"] else ""))
             for ev in it["evidence"][:evidence_per_item]:
                 quote = textwrap.shorten(ev["text"], width=width - 12, placeholder=" ...")
                 lines.append(f"        \"{quote}\"")

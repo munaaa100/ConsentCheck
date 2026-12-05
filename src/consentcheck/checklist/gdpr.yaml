@@ -1,0 +1,92 @@
+# Generated from the project's checklist source by tools/export_checklist.py. Do not edit by hand.
+version: v1
+status: verified; legal review pending
+date: '2026-12-04'
+law: GDPR
+applies_from: '2018-05-25'
+items:
+- id: G01
+  law: GDPR
+  duty: Identity and contact details of the controller (and its representative)
+  source: Art.13(1)(a); Art.14(1)(a)
+  dpdp: [D09]
+- id: G02
+  law: GDPR
+  duty: Contact details of the data protection officer, where applicable
+  source: Art.13(1)(b); Art.14(1)(b); Art.37(7)
+  dpdp: [D09]
+- id: G03
+  law: GDPR
+  duty: Purposes of the processing and their legal basis
+  source: Art.13(1)(c); Art.14(1)(c)
+  dpdp: [D02]
+- id: G04
+  law: GDPR
+  duty: Legitimate interests pursued
+  source: Art.13(1)(d); Art.14(2)(b)
+  dpdp: []
+- id: G05
+  law: GDPR
+  duty: Recipients or categories of recipients
+  source: Art.13(1)(e); Art.14(1)(e)
+  dpdp: []
+- id: G06
+  law: GDPR
+  duty: Transfers to a third country or international organisation, and safeguards
+  source: Art.13(1)(f); Art.14(1)(f)
+  dpdp: []
+- id: G07
+  law: GDPR
+  duty: Categories of personal data (data not obtained from the person)
+  source: Art.14(1)(d)
+  dpdp: [D01]
+- id: G08
+  law: GDPR
+  duty: Storage period, or the criteria for it
+  source: Art.13(2)(a); Art.14(2)(a)
+  dpdp: [D12]
+- id: G09
+  law: GDPR
+  duty: Rights of access, rectification, erasure, restriction, objection and portability
+  source: Art.13(2)(b); Art.14(2)(c)
+  dpdp: [D05]
+- id: G10
+  law: GDPR
+  duty: Right to withdraw consent, as easily as it was given
+  source: Art.13(2)(c); Art.14(2)(d); Art.7(3)
+  dpdp: [D04]
+- id: G11
+  law: GDPR
+  duty: Right to lodge a complaint with a supervisory authority
+  source: Art.13(2)(d); Art.14(2)(e)
+  dpdp: [D08]
+- id: G12
+  law: GDPR
+  duty: Whether providing the data is a statutory or contractual requirement, and the consequences of not providing it
+  source: Art.13(2)(e)
+  dpdp: []
+- id: G13
+  law: GDPR
+  duty: Automated decision-making, including profiling
+  source: Art.13(2)(f); Art.14(2)(g)
+  dpdp: []
+- id: G14
+  law: GDPR
+  duty: Source of the personal data (data not obtained from the person)
+  source: Art.14(2)(f)
+  dpdp: []
+- id: G15
+  law: GDPR
+  duty: Concise, transparent, intelligible and easily accessible form, in clear and plain language
+  source: Art.12(1)
+  dpdp: [F1, F2]
+- id: G16
+  law: GDPR
+  duty: 'Children: consent given or authorised by the holder of parental responsibility, with reasonable efforts to verify'
+  source: Art.8(1); Art.8(2)
+  dpdp: [D11]
+- id: G17
+  law: GDPR
+  duty: Consent request clearly distinguishable from other matters, in clear and plain language
+  source: Art.7(2)
+  dpdp: [F1, F2]

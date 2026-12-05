@@ -1,10 +1,11 @@
 from conftest import read
 
 from consentcheck.aggregate import combine, label_document, label_item
-from consentcheck.checklist import load_checklist
+from consentcheck.checklist import Item, load_checklist
 from consentcheck.extract import extract_html, make_document
 from consentcheck.rules import match_group, normalise
 from consentcheck.segment import segment
+from consentcheck.types import ItemLabel
 
 CL = load_checklist()
 
@@ -26,10 +27,12 @@ def test_english_policy_labels():
     assert v["D05"] == "present"
     assert v["D07"] == "present"
     assert v["D09"] == "present"
-    assert v["D10"] == "present"
+    assert v["D03"] == "present"
     assert v["D11"] == "partial"  # children mentioned, no parental consent
     assert v["D12"] == "present"
     assert v["D06"] == "absent" and v["D13"] == "absent" and v["D08"] == "absent"
+    assert v["D10"] == "absent"  # no language choice offered
+    assert v["F1"] == v["F2"] == "unknown"  # beyond M0
 
 
 def test_evidence_points_at_matching_sentences():
@@ -65,26 +68,47 @@ def test_window_limits_how_far_the_second_group_may_be():
     assert label_item(item, doc, segs2).value == "present"
 
 
-def test_sparse_policy_has_only_a_weak_contact_hint_and_the_language():
+def test_sparse_policy_has_only_a_weak_contact_hint():
     _, _, labels = run("policy_sparse.html")
     # "Questions about this page" is a contact anchor with no address, so partial
-    assert {k: l.value for k, l in labels.items() if l.value != "absent"} == {"D09": "partial", "D10": "present"}
+    assert {k: l.value for k, l in labels.items() if l.value != "absent"} == {"D09": "partial", "F1": "unknown", "F2": "unknown"}
 
 
-def test_hindi_phrases_and_language_item():
+def test_hindi_phrases():
     doc, _, labels = run("policy_hi.html")
     assert doc.language == "hi"
     assert labels["D07"].value == "present"
     assert labels["D05"].value == "present"
-    assert labels["D10"].value == "present"
 
 
-def test_unknown_language_fails_d10():
-    ext = extract_html(read("policy_sparse.html"))
-    doc = make_document("a.example", "u", "policy", ext)
+def test_language_rule_looks_at_the_document_language():
+    doc = make_document("a.example", "u", "policy", extract_html(read("policy_sparse.html")))
+    item = Item("D10", "DPDP", "x", "disclosure", "", None, [], ["notice"], {"gdpr": [], "ccpa": []}, "language", languages=["en", "hi"])
     doc.language = "und"
-    item = next(i for i in CL.items if i.id == "D10")
     assert label_item(item, doc, []).value == "absent"
+    doc.language = "hi"
+    assert label_item(item, doc, []).value == "present"
+
+
+def test_new_items_have_their_own_phrases():
+    doc = make_document("a.example", "u", "policy", extract_html(read("policy.html")))
+    cases = {
+        "D14": "Existing users will receive a notice about the consent they gave earlier, with a link to withdraw it.",
+        "D15": "We do not show targeted advertising to children under 18.",
+        "D16": "Tell us your registered email address so that we can verify your identity.",
+        "X1": "This policy follows the Digital Personal Data Protection Act, 2023.",
+        "X3": "Last updated: 2 June 2027",
+    }
+    for iid, text in cases.items():
+        item = next(i for i in CL.items if i.id == iid)
+        assert label_item(item, doc, segment(doc.doc_id, text, [])).value == "present", iid
+
+
+def test_manual_items_are_unknown_and_never_beat_a_real_label():
+    doc, segs, labels = run("policy.html")
+    assert labels["F1"].value == "unknown" and labels["F1"].evidence == []
+    best = combine({"a": [labels["F1"]], "b": [ItemLabel(doc.doc_id, "F1", "absent", [], "M0")]})
+    assert best["F1"].value == "absent"
 
 
 def test_word_boundaries_and_normalisation():

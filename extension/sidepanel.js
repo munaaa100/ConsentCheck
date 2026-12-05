@@ -24,17 +24,31 @@ function setStatus(text) {
   $("status").textContent = text;
 }
 
+const TYPE_NOTE = {
+  conduct: "A duty about conduct, not a disclosure: an absent label is not a shortfall.",
+  indicator: "An indicator: no duty to say this, so absent is not a shortfall.",
+  form: "About the form of the notice; this check cannot judge it.",
+  measure: "Measured, not labelled present or absent; this check cannot judge it.",
+};
+
+function refLine(it) {
+  const parts = [it.source ? `DPDP ${it.source}` : "No DPDP source"];
+  if (it.commencement) parts.push(`in force from ${it.commencement}`);
+  if (TYPE_NOTE[it.duty_type]) parts.push(TYPE_NOTE[it.duty_type]);
+  return parts.join(" · ");
+}
+
 function renderReport(report, signals) {
   const root = $("panel-dpdp");
   root.replaceChildren();
   root.append(
-    el("p", { className: "muted" }, `${report.url} · ${report.language}, ${report.characters} characters · method ${report.method}, checklist ${report.checklist_version} (unverified)`),
+    el("p", { className: "muted" }, `${report.url} · ${report.language}, ${report.characters} characters · method ${report.method}, checklist ${report.checklist_version}`),
   );
   for (const it of report.items) {
     const card = el("div", { className: "item" });
     card.append(
       el("h3", {}, el("span", { className: `badge ${it.value}` }, SHOWN[it.value]), `${it.item_id} ${it.duty}`),
-      el("div", { className: "ref" }, `DPDP ${it.source}`),
+      el("div", { className: "ref" }, refLine(it)),
     );
     for (const ev of it.evidence.slice(0, 2)) {
       card.append(
