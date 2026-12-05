@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from consentcheck import DISCLAIMER, __version__
 from consentcheck.aggregate import label_document
+from consentcheck.annotate.cli import add_parser as add_annotate_parser
 from consentcheck.checklist import export_json, load_checklist
 from consentcheck.discover import common_policy_urls, discover
 from consentcheck.extract import extract_html, make_document
@@ -185,6 +186,7 @@ def build_parser() -> argparse.ArgumentParser:
     crawl.add_argument("--render", action="store_true", help="draw script-built pages in headless Chrome (needs the render extra)")
     crawl.add_argument("--restart", action="store_true", help="crawl domains already in the manifest again")
     crawl.set_defaults(func=cmd_crawl)
+    add_annotate_parser(sub)
     return parser
 
 
