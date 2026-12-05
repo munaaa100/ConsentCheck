@@ -13,7 +13,7 @@ import zlib
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
-from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
 ITEMS = ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D11", "D12", "D13", "D15", "D16",
          "X1", "X2", "X3"]
@@ -141,9 +141,8 @@ def run(name, base, use_transfer, use_gold, transfer, gtrain, gdev, gtest):
     print(f"=== {name}: base={base} transfer={use_transfer} gold={use_gold}")
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     tok = AutoTokenizer.from_pretrained(base)
-    extra = {"reference_compile": False} if AutoConfig.from_pretrained(base).model_type == "modernbert" else {}
     model = AutoModelForSequenceClassification.from_pretrained(
-        base, num_labels=len(ITEMS), problem_type="multi_label_classification", **extra).to(DEV)
+        base, num_labels=len(ITEMS), problem_type="multi_label_classification").to(DEV)
     if use_transfer:
         tr = encode(transfer, tok, masked=True)
         train(model, tr, tok, epochs=2, lr=3e-5, pos_weight=[2.0] * len(ITEMS))

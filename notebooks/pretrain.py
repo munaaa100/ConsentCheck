@@ -60,7 +60,7 @@ train_set = blocks(d["text"] for d in train_docs)
 eval_set = blocks(d["text"] for d in eval_docs)
 print(f"{len(train_set)} training blocks, {len(eval_set)} held-out blocks of {BLOCK} tokens")
 
-model = AutoModelForMaskedLM.from_pretrained(BASE, reference_compile=False)
+model = AutoModelForMaskedLM.from_pretrained(BASE)
 collator = DataCollatorForLanguageModeling(tok, mlm_probability=0.3, seed=SEED)
 args = TrainingArguments(
     output_dir="/kaggle/working/ckpt", per_device_train_batch_size=8, per_device_eval_batch_size=16,
