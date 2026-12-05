@@ -1,0 +1,145 @@
+# How labels from the transfer corpora map to ConsentCheck checklist items.
+# Item ids are those of checklist v1 (D, F, X for DPDP; C for the CCPA column). The mapping is ours and needs
+# the legal reviewer's check; it is not legal advice. Each change must be noted in the transfer data notes.
+#
+# relation (the crosswalk's own words):
+#   equivalent: sentences transfer as they are
+#   partial:    sentences may transfer after a person relabels them
+#   related:    check each case by hand
+# A mapped unit says "this text addresses the item". It never says present, partial or absent.
+version: 1
+
+c3pa:
+  # Label strings are copied from the annotation files. L-numbers and relations follow the checklist's `c3pa` table.
+  # The C item is the mandate itself, so the relation to it is equivalent.
+  labels:
+    "Updated Privacy Policy":                                         {label: L1,  ccpa: C01, dpdp: [X3],  relation: equivalent}
+    "Categories of Personal Information Sold":                        {label: L2,  ccpa: C02, dpdp: [],    relation: none}
+    "Categories of Personal Information Shared / Disclosed":          {label: L3,  ccpa: C03, dpdp: [],    relation: none}
+    "Categories of Personal Information Collected":                   {label: L4,  ccpa: C04, dpdp: [D01], relation: related}
+    "Description of Right to Delete":                                 {label: L5,  ccpa: C05, dpdp: [D05], relation: partial}
+    "Description of Right to Correct Information":                    {label: L6,  ccpa: C06, dpdp: [D05], relation: partial}
+    "Description of Right to Know PI Collected":                      {label: L7,  ccpa: C07, dpdp: [D05], relation: partial}
+    "Description of Right to Know PI sold / shared":                  {label: L8,  ccpa: C08, dpdp: [D05], relation: related}
+    "Description of Right to Opt-out of sale of PI":                  {label: L9,  ccpa: C09, dpdp: [D04], relation: related}
+    "Description of Right to Limit use of PI":                        {label: L10, ccpa: C10, dpdp: [],    relation: none}
+    "Description of Right to Non-discrimination on exercising rights": {label: L11, ccpa: C11, dpdp: [],    relation: none}
+    "Methods to exercise rights":                                     {label: L12, ccpa: C12, dpdp: [D05], relation: partial}
+  # Not a mandate; kept apart.
+  unmapped: ["Others"]
+
+# Practices are (category, {attribute: value}). A rule fires when the category matches and every condition holds.
+#   require:  attribute -> values, one of which the practice must carry
+#   exclude:  attribute -> values, none of which the practice may carry
+#   detail:   attribute -> values; if the practice carries one of them the unit gets detail "generic", else "specific"
+# "not-selected" and a missing attribute count as Unspecified.
+opp115:
+  rules:
+    - id: opp-first-data
+      category: First Party Collection/Use
+      exclude: {Does/Does Not: [Does Not]}
+      item: D01
+      relation: related
+      detail: {Personal Information Type: [Generic personal information, Other, Unspecified, not-selected]}
+    - id: opp-first-purpose
+      category: First Party Collection/Use
+      exclude: {Does/Does Not: [Does Not], Purpose: [Unspecified, not-selected]}
+      item: D02
+      relation: related
+      detail: {Purpose: [Other]}
+    - id: opp-third-data
+      category: Third Party Sharing/Collection
+      exclude: {Does/Does Not: [Does Not], Personal Information Type: [Unspecified, not-selected]}
+      item: D01
+      relation: related
+      detail: {Personal Information Type: [Generic personal information, Other]}
+    - id: opp-third-purpose
+      category: Third Party Sharing/Collection
+      exclude: {Does/Does Not: [Does Not], Purpose: [Unspecified, not-selected]}
+      item: D02
+      relation: related
+      detail: {Purpose: [Other]}
+    - id: opp-choice
+      category: User Choice/Control
+      require: {Choice Type: [Opt-in, Opt-out link, Opt-out via contacting company, First-party privacy controls]}
+      item: D04
+      relation: related
+    - id: opp-access
+      category: User Access, Edit and Deletion
+      exclude: {Access Type: [None]}
+      item: D05
+      relation: partial
+      detail: {Access Type: [Other, Unspecified, not-selected]}
+    - id: opp-retention
+      category: Data Retention
+      item: D12
+      relation: related
+    - id: opp-children
+      category: International and Specific Audiences
+      require: {Audience Type: [Children]}
+      item: D11
+      relation: related
+    - id: opp-region
+      category: International and Specific Audiences
+      require: {Audience Type: [Californians, Europeans, Citizens from other countries]}
+      item: X2
+      relation: related
+    - id: opp-contact
+      category: Other
+      require: {Other Type: [Privacy contact information]}
+      item: D09
+      relation: partial
+  # Categories with no checklist item, and why.
+  unmapped_categories:
+    Data Security: "Security safeguards are a conduct duty (s.8(5)) that the checklist does not label."
+    Do Not Track: "No DPDP item; Do Not Track is not a DPDP concept."
+    Policy Change: "Notice of changes is not the date of last update (X3); no item."
+    Third Party Sharing/Collection: "Only the data-type and purpose parts map (D01, D02); recipients have no DPDP disclosure item."
+    Other: "Only 'Privacy contact information' maps (D09); introductory and generic text has no item."
+
+# MAPP consolidated rows list category names and attribute values as 'Attribute_value' strings.
+mapp:
+  rules:
+    - id: mapp-data
+      category: [First Party, Third Party]
+      exclude: ["Does/Does Not (opt)_Does Not"]
+      any_prefix: "Information Type_"
+      ignore_values: ["Information Type_Unspecified"]
+      item: D01
+      relation: related
+      generic_values: ["Information Type_Generic personal information", "Information Type_Other"]
+    - id: mapp-purpose
+      category: [First Party, Third Party]
+      exclude: ["Does/Does Not (opt)_Does Not"]
+      any_prefix: "Purpose_"
+      ignore_values: ["Purpose_Unspecified"]
+      item: D02
+      relation: related
+      generic_values: ["Purpose_Other"]
+    - id: mapp-choice
+      category: [First Party, Third Party]
+      any_of: ["Choice Type (opt)_Opt-in", "Choice Type (opt)_Opt-out link", "Choice Type (opt)_Opt-out via contacting company", "Choice Type (opt)_First-party privacy controls"]
+      item: D04
+      relation: related
+  unmapped_values:
+    "Legal Basis for Collection_*": "The DPDP Act has no legal-basis disclosure; the value belongs to the GDPR column (G03)."
+    "Third-Party Entity_*": "Recipients have no DPDP disclosure item."
+    "Collection Process_*": "How data is collected has no checklist item."
+
+# Licence notes recorded at download (5 Dec 2026). Converted data follows the strictest of these.
+sources:
+  c3pa:
+    url: https://github.com/MaazBinMusa/C3PA_Dataset
+    paper: "Musa et al., EMNLP 2024, arXiv:2410.03925"
+    licence: "none: the repository has no licence file and the GitHub API reports none"
+    converted_data: "private: do not redistribute until the authors answer in writing"
+  opp115:
+    url: https://usableprivacy.org/data
+    paper: "Wilson et al., ACL 2016"
+    licence: "research, teaching and scholarship only, in the spirit of CC BY-NC; commercial licence for the annotation files on request; cite the paper and email the owners copies of publications"
+    converted_data: "private by default; sharing derived annotations needs the owners' reading of the non-commercial terms"
+  mapp:
+    url: https://usableprivacy.org/data
+    paper: "Arora et al., LREC 2022"
+    licence: "research, teaching and scholarship only, in the spirit of CC BY-NC; commercial licence for the annotation files on request; cite the paper and email the owners copies of publications"
+    converted_data: "private by default; as for OPP-115"

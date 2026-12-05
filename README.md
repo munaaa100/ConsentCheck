@@ -53,6 +53,17 @@ consentcheck annotate validate ../BTP-DRAFT-REPO/corpus/gold/pilot/A1 \
 
 The page shows each document's sentences under their headings, a checkbox per checklist item, a label per item for the whole document, notes, hesitations and an active-time timer. It never shows or suggests a label from a model. "Fill from my sentence labels" fills only fixed `na`, `absent` for items with no tagged sentence, and the evidence list from the annotator's own tags; `present` and `partial` are always typed by the annotator. By default the server is blind: it cannot open another annotator's folder. The item ids and the document kinds they apply to come from the checklist YAML (`--checklist`, or `$CONSENTCHECK_CHECKLIST`, or `BTP-DRAFT-REPO/docs/checklist.yaml` next to this repository). `--manifest` and `--data` take either the crawler's manifest or the pilot manifest. The file format and the 13 validator rules are in the project's annotation guideline.
 
+### Transfer data
+
+```bash
+python -m consentcheck.convert c3pa   --raw path/to/C3PA_Dataset --out data/transfer/converted --html
+python -m consentcheck.convert opp115 --raw path/to/opp115 --out data/transfer/converted
+python -m consentcheck.convert mapp   --raw path/to/mapp   --out data/transfer/converted
+python -m consentcheck.convert report --out data/transfer/converted --checklist checklist.yaml
+```
+
+The converters turn the labels of C3PA, OPP-115 and the English half of MAPP into checklist item ids, following `src/consentcheck/convert/crosswalk.yaml`. A converted unit says that its text addresses an item and how close the source label is to it (equivalent, partial or related); it is training data for our own models and never a gold label. Each source gets a JSONL file and a manifest with counts and the licence note. The datasets are downloaded by hand from their owners, keep their own licences (C3PA's repository has none, so its converted data stays private), and are never committed.
+
 ### Browser extension
 
 ```bash
