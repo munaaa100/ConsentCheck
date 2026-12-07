@@ -114,6 +114,19 @@ def cmd_sample(args: argparse.Namespace) -> int:
     from consentcheck import sample
 
     out = Path(args.output)
+    if args.action == "flag":
+        from consentcheck import flags
+
+        if not args.frame:
+            print("sample flag needs --frame", file=sys.stderr)
+            return 2
+        rows = flags.flag_rows(
+            sample.read_frame(Path(args.frame)), flags.read_pages(Path(args.pages)) if args.pages else {},
+            flags.read_review(Path(args.review)) if args.review else {},
+        )
+        sample.write_frame(out, rows)
+        print(f"{len(rows)} rows written to {out}; flagged: {dict(Counter(r.flag for r in rows if r.flag))}")
+        return 0
     if args.action == "build":
         rows, summary = sample.build_frame(
             Path(args.cache), args.general, args.government, args.education, args.play_per_category,
@@ -191,8 +204,8 @@ def build_parser() -> argparse.ArgumentParser:
     export = sub.add_parser("export-checklist", help="write the checklist as JSON for the extension")
     export.add_argument("-o", "--output", default="extension/lib/dpdp.json")
     export.set_defaults(func=cmd_export)
-    sample = sub.add_parser("sample", help="build the sampling frame or draw a pilot from it")
-    sample.add_argument("action", choices=["build", "pilot"])
+    sample = sub.add_parser("sample", help="build the sampling frame, flag its rows or draw a pilot from it")
+    sample.add_argument("action", choices=["build", "flag", "pilot"])
     sample.add_argument("-o", "--output", required=True, help="CSV to write")
     sample.add_argument("--cache", default="data/frame-sources", help="where downloaded lists are kept (not in git)")
     sample.add_argument("--general", type=int, default=2500, help="plain .in domains from Tranco")
@@ -201,9 +214,11 @@ def build_parser() -> argparse.ArgumentParser:
     sample.add_argument("--play-per-category", type=int, default=12)
     sample.add_argument("--skip-play", action="store_true")
     sample.add_argument("--skip-guess", action="store_true", help="NIFTY-500 sites from Wikidata only")
-    sample.add_argument("--frame", help="pilot: the frame CSV to draw from")
+    sample.add_argument("--frame", help="pilot, flag: the frame CSV to read")
     sample.add_argument("--quotas", default="government=25,education=10,in_general=75,nifty500=50,play_india=40", help="pilot: stratum=count,...")
     sample.add_argument("--seed", type=int, default=2026)
+    sample.add_argument("--pages", help="flag: JSON lines of home page titles and descriptions")
+    sample.add_argument("--review", help="flag: CSV of decisions that override the keyword rules")
     sample.set_defaults(func=cmd_sample)
     crawl = sub.add_parser("crawl", help="crawl the sites of a frame CSV and write a manifest")
     crawl.add_argument("--frame", required=True)

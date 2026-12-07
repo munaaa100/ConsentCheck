@@ -34,11 +34,12 @@ The command fetches politely: it reads `robots.txt`, makes at most one request p
 ```bash
 uv pip install -e ".[dev,render]"            # render is optional: headless Chrome for script-built pages
 .venv/bin/consentcheck sample build -o frame.csv --skip-play   # Tranco .in domains and NIFTY-500 sites
+.venv/bin/consentcheck sample flag --frame frame.csv -o flagged.csv   # mark piracy, betting and adult sites
 .venv/bin/consentcheck sample pilot --frame frame.csv -o pilot.csv
 .venv/bin/consentcheck crawl --frame pilot.csv --manifest manifest.csv --data data/snapshots --render
 ```
 
-The frame lists Indian country domains from the Tranco list (government, education and general strata), and the websites of NIFTY-500 companies (optionally also the developer sites of top free apps on Google Play India), each with a sector and the rule that gave it. The crawler finds the policy, notice and grievance pages of each site, stores their text and raw page under `data/` (not in git) and appends one row per document to a manifest: domain, URL, kind, fetch time, status, SHA-256 of the text and language. A site that refuses us is logged as `blocked` and left alone; robots.txt is read first and obeyed, and no site gets more than one request per second.
+The frame lists Indian country domains from the Tranco list (government, education and general strata), and the websites of NIFTY-500 companies (optionally also the developer sites of top free apps on Google Play India), each with a sector and the rule that gave it. `sample flag` marks piracy, betting and adult sites by keywords, with `--pages` for home page titles and `--review` for decisions that override the keywords; flagged sites stay in the frame, so a study can report with and without them. The crawler finds the policy, notice and grievance pages of each site, stores their text and raw page under `data/` (not in git) and appends one row per document to a manifest: domain, URL, kind, fetch time, status, SHA-256 of the text and language. A site that refuses us is logged as `blocked` and left alone; robots.txt is read first and obeyed, and no site gets more than one request per second.
 
 ### Annotation tool
 

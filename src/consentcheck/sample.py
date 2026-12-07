@@ -115,6 +115,7 @@ class FrameRow:
     detail: str = ""  # NIFTY industry, Play category or app id
     policy_hint: str = ""  # a policy URL taken from a public listing, if any
     site_source: str = ""  # how the domain was found for NIFTY rows: wikidata | guessed and checked
+    flag: str = ""  # piracy | betting | adult, set by `sample flag` (see flags.py)
 
 
 FRAME_FIELDS = [f.name for f in fields(FrameRow)]
