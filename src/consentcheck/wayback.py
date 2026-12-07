@@ -28,6 +28,11 @@ from consentcheck.fetch import _tls_context
 
 CDX = "https://web.archive.org/cdx/search/cdx"
 RAW = "https://web.archive.org/web/{ts}id_/{url}"
+
+
+def _text(resp: httpx.Response, limit: int = 5_000_000) -> str:
+    """Response text with lone surrogates (possible under charsets such as UTF-7) replaced, so the parser accepts it."""
+    return resp.text[:limit].encode("utf-8", "replace").decode("utf-8")
 WINDOW_DAYS = 60
 MAX_TEXT_TRIES = 3
 COMMON = ("/privacy-policy", "/privacy", "/privacy-policy/")
@@ -174,7 +179,7 @@ class SiteHistory:
             return None, f"archive HTTP {resp.status_code}"
         if "pdf" in mime.lower() or resp.content[:5] == b"%PDF-":
             return extract_pdf(resp.content), "pdf"
-        return extract_html(resp.text[:5_000_000]), "html"
+        return extract_html(_text(resp)), "html"
 
     def _try_policy(self, row: WaybackRow, cap: tuple[str, str, str], target: date, source: str) -> bool:
         ts, original, mime = cap
@@ -232,7 +237,7 @@ class SiteHistory:
                 resp = self.archive.raw(ts, original)
                 if resp.status_code != 200:
                     continue
-                link = discover(resp.text[:5_000_000], original).best_own("policy")
+                link = discover(_text(resp), original).best_own("policy")
                 return [self._unwrap(link.url)] if link else []
         return []
 

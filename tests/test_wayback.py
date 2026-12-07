@@ -109,3 +109,17 @@ def test_retry_errors_drops_only_failed_rows(tmp_path):
     m.write(wayback.WaybackRow("b.in", "S0a", "2023-07-15", "no_capture"))
     assert m.drop_errors() == 1
     assert m.done() == {("b.in", "S0a")}
+
+
+def test_lone_surrogate_in_archived_home_does_not_crash():
+    def handler(req):
+        if "cdx" in req.url.path:
+            u = req.url.params["url"]
+            if u in ("a.in", "a.in/"):
+                return cdx_reply([["20230710000000", "http://a.in/", "text/html"]])
+            return cdx_reply([])
+        return httpx.Response(200, content=b"<html><body>+2Fw- hello</body></html>",
+                              headers={"content-type": "text/html; charset=utf-7"})
+
+    row = SiteHistory(make_archive(handler), None).snapshot("a.in", "S0a", TARGET, [])
+    assert row.status == "no_capture"
