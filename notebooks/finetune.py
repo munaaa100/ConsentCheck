@@ -1,9 +1,16 @@
 """Fine-tuning the encoder as a multi-label sentence classifier for the DPDP checklist items.
 
-Stage 1 trains on transfer examples (only the items a source can speak to count in the loss); stage 2 trains on
-gold train sentences. Thresholds are tuned on dev. Test predictions are written only when test.jsonl is supplied.
-Several configurations can run in one session (CONFIGS), so ablations share the same data and seeds."""
+Runs as a Kaggle notebook with a GPU; "# %%" lines mark the notebook cells. Training has two phases: transfer
+examples first (only the items a source can speak to count in the loss), then gold train sentences. With gold data,
+thresholds are tuned on dev and test predictions are written only when test.jsonl is supplied. Without gold data
+(the transfer-only run), 5% of transfer sites are held out and scored instead. Several configurations can run in one
+session (ABLATIONS), so they share the same data and seeds."""
 
+
+# %% [markdown]
+# ## 1. Settings
+
+# %%
 import glob
 import json
 import os
@@ -19,14 +26,22 @@ ITEMS = ["D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D11", "
          "X1", "X2", "X3"]
 SEED = 2026
 MAXLEN = 256
-ABLATIONS = False
-SAVE = "full"
+ABLATIONS = True  # with gold data, also train without pre-training, without transfer, and transfer only
 DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+
+# %% [markdown]
+# ## 2. GPU check
+
+# %%
 if not torch.cuda.is_available():
     raise SystemExit("No GPU in this session. Turn on a GPU accelerator (it needs a phone-verified Kaggle account).")
 
 
+# %% [markdown]
+# ## 3. Finding and reading the inputs
+
+# %%
 def local_base():
     """The base encoder attached as a Kaggle model, so the run needs no internet."""
     for cfg in sorted(glob.glob("/kaggle/input/**/config.json", recursive=True)):
@@ -73,6 +88,10 @@ def collate(batch, pad):
     return ids, att, torch.tensor([b["y"] for b in batch]), torch.tensor([b["m"] for b in batch])
 
 
+# %% [markdown]
+# ## 4. Training and scoring
+
+# %%
 def train(model, data, tok, epochs, lr, pos_weight, bs=32):
     if not data:
         return
@@ -133,6 +152,10 @@ def thresholds(y, pr):
     return out, float(glob_t)
 
 
+# %% [markdown]
+# ## 5. One configuration from start to end
+
+# %%
 def write_preds(path, rows, pr, th):
     with open(path, "w", encoding="utf-8") as fh:
         for r, p in zip(rows, pr):
@@ -147,7 +170,9 @@ def run(name, base, use_transfer, use_gold, transfer, gtrain, gdev, gtest):
     model = AutoModelForSequenceClassification.from_pretrained(
         base, num_labels=len(ITEMS), problem_type="multi_label_classification").to(DEV)
     if use_transfer:
-        tr = encode(transfer, tok, masked=True)
+        # without gold dev data, 5% of transfer sites are held out to check the model; never train on them
+        train_rows = transfer if gdev else [r for r in transfer if zlib.crc32(r["site"].encode()) % 20 != 0]
+        tr = encode(train_rows, tok, masked=True)
         train(model, tr, tok, epochs=2, lr=3e-5, pos_weight=[2.0] * len(ITEMS))
     if use_gold:
         ys = np.array([[it in r["labels"] for it in ITEMS] for r in gtrain], dtype=float)
@@ -159,7 +184,17 @@ def run(name, base, use_transfer, use_gold, transfer, gtrain, gdev, gtest):
         ph = probs(model, encode(hold, tok, masked=True), tok)
         yh = np.array([[it in r["labels"] for it in ITEMS] for r in hold], dtype=bool)
         mh = np.array([[it in r["mask"] for it in ITEMS] for r in hold], dtype=bool)
-        print(f"  no gold dev; transfer hold-out micro F1 at 0.5: {f1(yh & mh, (ph >= 0.5) & mh):.3f} on {len(hold)}")
+        score = f1(yh & mh, (ph >= 0.5) & mh)
+        print(f"  no gold dev; transfer hold-out micro F1 at 0.5: {score:.3f} on {len(hold)}")
+        os.makedirs(f"/kaggle/working/{name}", exist_ok=True)
+        per_item = {it: round(f1(yh[:, j] & mh[:, j], (ph[:, j] >= 0.5) & mh[:, j]), 3)
+                    for j, it in enumerate(ITEMS) if mh[:, j].any()}
+        json.dump({"base": base, "train_rows": len(train_rows) if use_transfer else 0, "holdout_rows": len(hold),
+                   "holdout_micro_f1_at_0.5": round(score, 3), "holdout_f1_per_item": per_item, "seed": SEED},
+                  open(f"/kaggle/working/{name}/metrics.json", "w"), indent=2)
+        if SAVE == name:
+            model.save_pretrained(f"/kaggle/working/{name}/model")
+            tok.save_pretrained(f"/kaggle/working/{name}/model")
         return
     dev_data = encode(gdev, tok, masked=False)
     pd_ = probs(model, dev_data, tok)
@@ -182,16 +217,35 @@ def run(name, base, use_transfer, use_gold, transfer, gtrain, gdev, gtest):
     torch.cuda.empty_cache()
 
 
+# %% [markdown]
+# ## 6. Load the data
+
+# %%
 transfer = load("transfer.jsonl")
 gtrain, gdev, gtest = load("train.jsonl"), load("dev.jsonl"), load("test.jsonl")
 dapt = next(iter(glob.glob("/kaggle/input/**/encoder-dapt/config.json", recursive=True)), None)
 dapt = os.path.dirname(dapt) if dapt else None
 base = local_base()
 print(f"transfer {len(transfer)}, gold train {len(gtrain)}, dev {len(gdev)}, test {len(gtest)}; dapt={dapt}")
+SAVE = "full" if gtrain else "transfer_only"  # the configuration whose model is kept
 
+
+# %% [markdown]
+# ## 7. Train
+
+# %%
 configs = [("full", dapt or base, True, True)] if gtrain else [("transfer_only", dapt or base, True, False)]
-if ABLATIONS:
+if ABLATIONS and gtrain:
     configs += [("no_dapt", base, True, True), ("no_transfer", dapt or base, False, True),
                 ("transfer_only", dapt or base, True, False)]
 for name, b, t, g in configs:
     run(name, b, t, g, transfer, gtrain, gdev, gtest)
+
+
+# %% [markdown]
+# ## 8. Results
+
+# %%
+for p in sorted(glob.glob('/kaggle/working/*/metrics.json') + glob.glob('/kaggle/working/*/config.json')):
+    print(p)
+    print(open(p).read())

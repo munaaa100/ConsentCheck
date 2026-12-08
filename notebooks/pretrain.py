@@ -1,8 +1,14 @@
 """Domain-adaptive pre-training of the encoder on Indian privacy policies (masked language modelling).
 
-Runs as a Kaggle script with a GPU. Input: a dataset holding corpus.jsonl (one policy per line: site, text).
+Runs as a Kaggle notebook with a GPU; "# %%" lines mark the notebook cells.
+Input: a dataset holding corpus.jsonl (one policy per line: site, text).
 Output in /kaggle/working: the adapted encoder and metrics.json with held-out loss before and after."""
 
+
+# %% [markdown]
+# ## 1. Settings
+
+# %%
 import glob
 import json
 import math
@@ -18,10 +24,19 @@ EPOCHS = 2.0
 OUT = "/kaggle/working/encoder-dapt"
 SEED = 2026
 
+
+# %% [markdown]
+# ## 2. GPU check
+
+# %%
 if not torch.cuda.is_available():
     raise SystemExit("No GPU in this session. Turn on a GPU accelerator (it needs a phone-verified Kaggle account).")
 
 
+# %% [markdown]
+# ## 3. Inputs: the base model and the corpus, with 5% of sites held out
+
+# %%
 def local_base():
     """The base encoder attached as a Kaggle model, so the run needs no internet."""
     for cfg in sorted(glob.glob("/kaggle/input/**/config.json", recursive=True)):
@@ -45,6 +60,11 @@ train_docs = [d for d in docs if d["site"] not in held]
 eval_docs = [d for d in docs if d["site"] in held]
 print(f"{len(docs)} texts from {len(sites)} sites; {len(eval_docs)} held out from {len(held)} sites")
 
+
+# %% [markdown]
+# ## 4. Blocks of 512 tokens
+
+# %%
 tok = AutoTokenizer.from_pretrained(BASE)
 
 
@@ -63,11 +83,17 @@ train_set = blocks(d["text"] for d in train_docs)
 eval_set = blocks(d["text"] for d in eval_docs)
 print(f"{len(train_set)} training blocks, {len(eval_set)} held-out blocks of {BLOCK} tokens")
 
+
+# %% [markdown]
+# ## 5. Train, and measure held-out loss before and after
+
+# %%
 model = AutoModelForMaskedLM.from_pretrained(BASE)
 collator = DataCollatorForLanguageModeling(tok, mlm_probability=0.3, seed=SEED)
+steps = math.ceil(len(train_set) / (8 * 4)) * EPOCHS  # batch 8, accumulation 4
 args = TrainingArguments(
     output_dir="/kaggle/working/ckpt", per_device_train_batch_size=8, per_device_eval_batch_size=16,
-    gradient_accumulation_steps=4, learning_rate=5e-5, warmup_ratio=0.06, weight_decay=0.01,
+    gradient_accumulation_steps=4, learning_rate=5e-5, warmup_steps=int(0.06 * steps), weight_decay=0.01,
     num_train_epochs=EPOCHS, fp16=True, logging_steps=25, eval_strategy="epoch", save_strategy="no",
     report_to=[], seed=SEED, dataloader_num_workers=2,
 )
