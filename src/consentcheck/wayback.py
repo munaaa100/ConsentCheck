@@ -225,6 +225,9 @@ class SiteHistory:
         except ArchiveError as err:
             if row.status != OK:
                 row.status, row.reason = ERROR, f"archive.org: {err}"
+        except Exception as err:  # one odd capture must not stop a run of thousands; --retry-errors tries again
+            if row.status != OK:
+                row.status, row.reason = ERROR, f"{type(err).__name__}: {err}"[:200]
         return row
 
     def _policy_from_archived_home(self, domain: str, target: date) -> list[str]:
@@ -237,7 +240,10 @@ class SiteHistory:
                 resp = self.archive.raw(ts, original)
                 if resp.status_code != 200:
                     continue
-                link = discover(_text(resp), original).best_own("policy")
+                try:
+                    link = discover(_text(resp), original).best_own("policy")
+                except ValueError:  # malformed links in old markup, e.g. "http://[home]/"
+                    return []
                 return [self._unwrap(link.url)] if link else []
         return []
 

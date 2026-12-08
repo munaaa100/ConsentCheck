@@ -123,3 +123,16 @@ def test_lone_surrogate_in_archived_home_does_not_crash():
 
     row = SiteHistory(make_archive(handler), None).snapshot("a.in", "S0a", TARGET, [])
     assert row.status == "no_capture"
+
+
+def test_malformed_link_in_archived_home_falls_through():
+    def handler(req):
+        if "cdx" in req.url.path:
+            u = req.url.params["url"]
+            if u in ("a.in", "a.in/"):
+                return cdx_reply([["20230710000000", "http://a.in/", "text/html"]])
+            return cdx_reply([])
+        return httpx.Response(200, text='<html><body><a href="http://[home]/privacy">Privacy Policy</a></body></html>')
+
+    row = SiteHistory(make_archive(handler), None).snapshot("a.in", "S0a", TARGET, [])
+    assert row.status == "no_capture"
