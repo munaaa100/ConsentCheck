@@ -70,11 +70,12 @@ The converters turn the labels of C3PA, OPP-115 and the English half of MAPP int
 ```bash
 python -m consentcheck.train corpus --roots data/snapshots data/wayback --exclude-splits splits.csv --out corpus.jsonl
 python -m consentcheck.train transfer --converted data/transfer/converted --out transfer.jsonl
+python -m consentcheck.train gold --annotations annotations/A1=manifest.csv=texts/ --splits splits.csv --out gold/
 python -m consentcheck.train baseline --gold test.jsonl --out m0.jsonl
 python -m consentcheck.train score --gold test.jsonl --pred m0.jsonl --out m0-score.json
 ```
 
-`corpus` gathers unlabelled policy texts for domain-adaptive pre-training, leaving out the development and test sites. `transfer` turns the converted corpora into multi-label training examples with a mask for the items each source cannot reach. `baseline` runs the rules (M0) sentence by sentence, and `score` reports per-item precision, recall and F1 at sentence and document level with bootstrap intervals over documents. `notebooks/pretrain.py` and `notebooks/finetune.py` run on a Kaggle GPU: masked-language-model pre-training of ModernBERT-base on the corpus, then transfer training, fine-tuning on the gold training split and per-item thresholds chosen on the development split.
+`corpus` gathers unlabelled policy texts for domain-adaptive pre-training, leaving out the development and test sites. `transfer` turns the converted corpora into multi-label training examples with a mask for the items each source cannot reach. `gold` turns complete annotation files into `train.jsonl`, `dev.jsonl` and `test.jsonl` by the frozen site split. `baseline` runs the rules (M0) sentence by sentence, and `score` reports per-item precision, recall and F1 at sentence and document level with bootstrap intervals over documents. `notebooks/pretrain.py` and `notebooks/finetune.py` are notebooks in percent format (`# %%` starts a cell) and run on a Kaggle GPU: masked-language-model pre-training of ModernBERT-base on the corpus, then transfer training, fine-tuning on the gold training split and per-item thresholds chosen on the development split.
 
 ### Browser extension
 
@@ -97,7 +98,7 @@ After changing the files in `src/consentcheck/checklist/`, run `consentcheck exp
 | `src/consentcheck/annotate/` | Annotation page, annotation file store and validator |
 | `src/consentcheck/convert/` | Converters for C3PA, OPP-115 and MAPP |
 | `src/consentcheck/train/` | Training data, rules baseline at sentence level, scoring |
-| `notebooks/` | Kaggle scripts for pre-training and fine-tuning |
+| `notebooks/` | Kaggle notebooks (percent format) for pre-training and fine-tuning |
 | `extension/` | Browser extension (Manifest V3) and its tests |
 | `tests/` | Python tests, with small invented HTML fixtures |
 
